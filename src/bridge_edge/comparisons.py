@@ -48,11 +48,14 @@ def _gallery(destination, items, confidence, model, classes, tile_size, descript
     display = []
     for item in items:
         state = result_state(item["detections"], EXPECTED_LABELS.get(item.get("category")))
+        recheck = item.get("recheck")
         display.append({"number": item["number"], "category": item.get("category", ""),
                         "source_filename": item["source_filename"], "original": item["original"],
                         "finding_count": item["finding_count"], "status": state["status"],
                         "detected_classes": sorted({d.get("chinese", d["label"]) for d in item["detections"]}),
-                        "model": item.get("model_display_name", item.get("model", model)), "profile": item.get("inspection_profile", "standard")})
+                        "model": item.get("model_display_name", item.get("model", model)),
+                        "profile": item.get("inspection_profile", "standard"),
+                        "recheck": {"added": recheck["added_candidates"], "mode": recheck["mode"]} if recheck else None})
     content = json.dumps({"description": description or f"模型：{model}；阈值：{confidence:g}。按文件名排序的真实预测结果。",
                           "items": display}, ensure_ascii=False)
     # Filenames and source metadata are data, never executable HTML.

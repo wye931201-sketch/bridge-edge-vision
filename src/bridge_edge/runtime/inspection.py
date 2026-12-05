@@ -1,5 +1,6 @@
 """Measured multiscale inspection without using image labels at inference time."""
 from dataclasses import asdict, dataclass
+from pathlib import Path
 import re
 import time
 
@@ -7,6 +8,7 @@ import cv2
 import numpy as np
 
 from .geometry import class_aware_nms, tile_origins
+from .recheck import BASE_CONFIDENCE, Recheck, recheck_policy
 from ..paths import location
 from ..utils import read_json, sha256
 
@@ -44,6 +46,7 @@ PROFILES = {
 
 PROFILE_EVIDENCE = "inference_profile_comparison"
 AUXILIARY_EVIDENCE = "crack_auxiliary_evaluation"
+RECHECK_EVIDENCE = "recheck_evidence"
 
 
 def evidence_paths(name, model_hash):
@@ -103,8 +106,15 @@ class BridgeInspector:
                                        "min_area": selected["min_native_area"],
                                        "max_fill_ratio": selected.get("max_fill_ratio", 1.)}
         self.display_name = self.path.name + (" + upstream crack segmenter" if self.segmenter else "")
+        self._recheck = None
+        self._recheck_evidence = None
+        if (profile == "auto" and self.profile == "global" and self.segmenter is None
+                and self.calibrated_confidence == BASE_CONFIDENCE and self.path.suffix == ".onnx"):
+            candidate = matching_evidence(RECHECK_EVIDENCE, self.weights_sha256)
+            if candidate and candidate.get("policy") == recheck_policy():
+                self._recheck_evidence = candidate
 
-    def predict(self, image, confidence=None, tile_size=768):
+    def predict(self, image, confidence=None, tile_size=768, *, review=False):
         if confidence is None:
             confidence = self.calibrated_confidence or .15
         result = (self.engine.predict(image, confidence=confidence, tile_size=tile_size) if self.profile == "legacy"
@@ -115,6 +125,24 @@ class BridgeInspector:
                                                mode=self.crack_fusion)
         result["inspection_profile_name"] = self.profile + ("+crack-segmentation" if self.segmenter else "")
         result["model_display_name"] = self.display_name
+        evidence = self._recheck_evidence
+        compatible = evidence is not None and confidence == BASE_CONFIDENCE
+        if review and not compatible:
+            raise ValueError("Manual review requires matching ONNX recheck evidence and the calibrated confidence")
+        if compatible and (review or (evidence.get("automatic_enabled") is True and not result["detections"])):
+            if self._recheck is None:
+                from .engine import Detector
+                secondary = evidence["secondary"]
+                filename = secondary["filename"]
+                if Path(filename).name != filename or Path(filename).suffix != ".onnx":
+                    raise ValueError("Invalid secondary ONNX filename in recheck evidence")
+                target = location("models") / filename
+                if not target.is_file() or sha256(target) != secondary["sha256"]:
+                    raise ValueError("Secondary ONNX does not match the recheck evidence")
+                engine = Detector(target, device="cpu", onnx_threads=self.engine.onnx_threads)
+                self._recheck = Recheck(self.engine, engine)
+            result = self._recheck.predict(image, result, review=review)
+            result["inspection_profile_name"] += "+review" if review else "+recheck"
         return result
 
 

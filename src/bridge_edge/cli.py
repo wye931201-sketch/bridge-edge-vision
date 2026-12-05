@@ -51,6 +51,7 @@ def _parser():
     gallery.add_argument("--profile", choices=["auto", "global", "legacy", "compact", "detail", "detail-contrast"], default="auto")
     gallery.add_argument("--weights", help="显式选择桥梁模型")
     gallery.add_argument("--report-tag", help="保存独立的图库报告")
+    gallery.add_argument("--review-from", help="读取上一版图库 JSON，补检其中未检出目标类别的桥梁照片")
     gallery.add_argument("--crack-mode", choices=["auto", "off"], default="auto", help="仅自动启用通过本地验证的裂缝辅助模型")
     for name in ("predict", "video"):
         item = commands.add_parser(name, help="图片 / 文件夹检测" if name == "predict" else "视频 / 摄像头帧采样检测")
@@ -131,7 +132,8 @@ def main(argv=None):
         elif args.command == "gallery":
             from .damage_gallery import export_damage_gallery
             result = export_damage_gallery(args.output, args.per_category, args.confidence, args.tile_size, args.profile,
-                                           args.crack_mode, weights=args.weights, report_tag=args.report_tag)
+                                           args.crack_mode, weights=args.weights, report_tag=args.report_tag,
+                                           review_from=args.review_from)
             print(f"已生成 {result['pairs']} 组四类受损照片对比：{result['output']}\n双击“打开对比.html”可查看。")
             return 0
         elif args.command == "video":

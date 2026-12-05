@@ -10,6 +10,8 @@
 
 三组模型已追加 50 轮训练。可以查看验证排名、逐类成绩、同源留出评估和本机 ONNX 部署结果。[本轮实验记录](docs/REFINEMENT_RESULTS.md) · [复现协议](docs/OPTIMIZATION_PROTOCOL.md)
 
+对上一版未检出的桥梁照片支持逐组补检。25 组实测中有 6 组找回与标注匹配的目标。本机 CPU 线程调优后，160 张验证图的单图推理中位数为 29.9 ms。[补检、误报与耗时实测](docs/RECHECK_RESULTS.md)
+
 > 研究状态：v0.1 工程与预实验。完整实验数据见 `artifacts/experiments/pilot_results.json`（运行预实验后生成）。预实验不等于论文最终结果，也不构成结构安全鉴定。
 
 <!-- experiment-status:start -->

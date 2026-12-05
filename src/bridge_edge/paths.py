@@ -9,11 +9,13 @@ ROOT = _development_root if (_development_root / "pyproject.toml").is_file() els
 CONFIG_ROOT = _development_root / "configs" if (_development_root / "configs").is_dir() else Path(sys.prefix) / "share" / "bridge-edge-vision" / "configs"
 
 
-def workspace() -> Path:
-    value = os.environ.get("BRIDGE_EDGE_WORKSPACE")
+def local_settings() -> dict:
     local = ROOT / ".local" / "settings.json"
-    if not value and local.is_file():
-        value = json.loads(local.read_text("utf-8")).get("workspace")
+    return json.loads(local.read_text("utf-8")) if local.is_file() else {}
+
+
+def workspace() -> Path:
+    value = os.environ.get("BRIDGE_EDGE_WORKSPACE") or local_settings().get("workspace")
     target = Path(value).expanduser().resolve() if value else ROOT / "data"
     target.mkdir(parents=True, exist_ok=True)
     return target

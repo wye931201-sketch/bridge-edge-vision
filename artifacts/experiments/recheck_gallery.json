@@ -1,0 +1,30 @@
+{
+  "created_utc": "2026-12-05T04:47:06.193990+00:00",
+  "passed": true,
+  "pairs": 96,
+  "reprocessed_groups": 25,
+  "reused_groups": 71,
+  "status_before": {
+    "detected": 71,
+    "target_missed": 14,
+    "empty": 11
+  },
+  "status_after": {
+    "detected": 84,
+    "target_missed": 11,
+    "empty": 1
+  },
+  "target_class_matches": [
+    11,
+    13,
+    22,
+    24,
+    44,
+    61
+  ],
+  "identical_original_sha256": true,
+  "identical_reused_result_sha256": true,
+  "thread_replay_predictions_identical": true,
+  "graph_sha256": "11c8db761f0a8efc8d09bbbe9df8cfd6ef04582093c1bf951984c5328ad36a29",
+  "validation_manifest_sha256": "baaf5702c63e6576c811730fc338f3d24e72675fe34f60ad3d6eadc3dd4c6b07"
+}

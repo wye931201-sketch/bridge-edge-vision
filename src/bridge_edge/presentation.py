@@ -102,7 +102,8 @@ def render_result_card(image, detections, category=None, model="", confidence=.1
     occupied, captions = [], []
     for index, (detection, (box, color)) in enumerate(zip(detections, boxes), 1):
         chinese = detection.get("chinese", detection["label"])
-        method = "·分割" if detection.get("proposal_source") == "upstream_crack_segmentation" else ""
+        source = detection.get("proposal_source") or ""
+        method = "·分割" if source == "upstream_crack_segmentation" else "·补检" if source.startswith("recheck_") else ""
         text = f"{index}. {chinese}{method} {detection['confidence']:.2f}"
         bounds = drawing.textbbox((0, 0), text, font=label_font)
         text_width, text_height = bounds[2] - bounds[0], bounds[3] - bounds[1]

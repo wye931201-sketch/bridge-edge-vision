@@ -2,6 +2,7 @@
 from dataclasses import asdict, dataclass
 import ast
 import io
+import os
 from pathlib import Path
 import time
 import uuid
@@ -12,7 +13,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageOps, UnidentifiedImageError
 
 from .geometry import class_aware_nms, decode_yolo, letterbox, tile_origins
 from ..models.registry import load_detector
-from ..paths import location
+from ..paths import local_settings, location
 from ..taxonomy import BY_ID, NAMES
 from ..utils import read_json, sha256, utc_now, write_json
 
@@ -80,7 +81,7 @@ def decode_image(content: bytes):
 
 
 class Detector:
-    def __init__(self, weights=None, device="auto", image_size=None):
+    def __init__(self, weights=None, device="auto", image_size=None, onnx_threads=None):
         self.path = Path(weights) if weights else latest_weights()
         if not self.path.is_file():
             self.path = location("models") / self.path
@@ -120,7 +121,15 @@ class Detector:
                 raise ValueError("ONNX bytes differ from the verified export")
             import onnxruntime as ort
             options = ort.SessionOptions()
-            options.intra_op_num_threads = 4
+            if onnx_threads is None:
+                override = os.environ.get("BRIDGE_EDGE_ONNX_THREADS")
+                onnx_threads = int(override) if override is not None else local_settings().get("onnx_threads", 4)
+            if type(onnx_threads) is not int or onnx_threads < 1:
+                raise ValueError("ONNX thread count must be a positive integer")
+            self.onnx_threads = onnx_threads
+            options.intra_op_num_threads = onnx_threads
+            if onnx_threads != 4:
+                options.add_session_config_entry("session.intra_op.allow_spinning", "0")
             self.session = ort.InferenceSession(str(self.path), sess_options=options, providers=["CPUExecutionProvider"])
             try:
                 names = ast.literal_eval(self.session.get_modelmeta().custom_metadata_map.get("names", "{}"))

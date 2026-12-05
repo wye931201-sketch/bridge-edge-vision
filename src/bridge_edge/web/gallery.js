@@ -7,6 +7,7 @@ const el = (tag, text, className) => {
   return node;
 };
 const items = gallery.items;
+document.getElementById("recheck-filter").hidden = !items.some(item => item.recheck);
 const stateLabels = {detected: "检出候选 · 请复核", target_missed: "目标类别未检出", empty: "未检出任何候选"};
 document.getElementById("description").textContent = gallery.description;
 const totals = [
@@ -37,7 +38,8 @@ for (const item of items) {
   top.append(el("h2", `第 ${item.number} 组 · ${item.category || "自选图片"} · ${item.source_filename}`),
              el("span", stateLabels[item.status], `badge ${item.status}`));
   const actual = item.detected_classes.length ? item.detected_classes.join("、") : "无";
-  const meta = `实际候选：${item.finding_count} 个 · 实际类别：${actual} · 模型：${item.model} · 方案：${item.profile}`;
+  const reviewed = item.recheck ? ` · 已补检，新增 ${item.recheck.added} 个待复核候选` : "";
+  const meta = `实际候选：${item.finding_count} 个 · 实际类别：${actual} · 模型：${item.model} · 方案：${item.profile}${reviewed}`;
   const pair = el("div", undefined, "pair");
   pair.append(figure(item.number, item.original, "原始图片"), figure(item.number, "识别结果.jpg", "模型输出与复核状态"));
   root.append(top, el("p", meta, "metadata"), pair); document.getElementById("cards").append(root);
@@ -49,7 +51,8 @@ function filter() {
   let visible = 0;
   for (const {root, item} of cards) {
     const haystack = `${item.number} ${item.category} ${item.source_filename} ${item.detected_classes.join(" ")}`.toLocaleLowerCase();
-    const show = (!status || item.status === status) && (!category.value || item.category === category.value) && (!query || haystack.includes(query));
+    const statusMatches = status === "rechecked" ? Boolean(item.recheck) : !status || item.status === status;
+    const show = statusMatches && (!category.value || item.category === category.value) && (!query || haystack.includes(query));
     root.hidden = !show; visible += Number(show);
   }
   document.getElementById("visible-count").textContent = `显示 ${visible} / ${items.length} 组。点击任意图片查看完整尺寸。`;

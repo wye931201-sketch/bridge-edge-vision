@@ -53,8 +53,9 @@ def main():
               "crack_auxiliary": {"enabled": inspector.segmenter is not None, "settings": inspector.crack_settings,
                                   "mode": inspector.crack_fusion if inspector.segmenter else None},
               "metrics": summarize_detection_records(measurements),
-              "runtime": "ONNX Runtime CPUExecutionProvider, 4 inference threads",
-              "latency_ms": {"p50": float(np.percentile(elapsed, 50)), "p95": float(np.percentile(elapsed, 95))},
+              "runtime": f"ONNX Runtime CPUExecutionProvider, {inspector.engine.onnx_threads} inference threads",
+              "latency_ms": {"mean": float(np.mean(elapsed)), "p50": float(np.percentile(elapsed, 50)),
+                             "p95": float(np.percentile(elapsed, 95))},
               "mean_views": float(np.mean([row["views"] for row in measurements])),
               "latency_scope": "pipeline on 160 validation images after one warm-up; excludes decode, file IO, model load and result-card saving",
               "independent_test_evaluated": False}

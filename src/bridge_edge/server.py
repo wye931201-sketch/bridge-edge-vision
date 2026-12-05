@@ -11,7 +11,7 @@ from starlette.concurrency import run_in_threadpool
 
 from .paths import location, workspace
 from .runtime.engine import Detector, available_models, decode_image, latest_weights, save_prediction
-from .runtime.inspection import (AUXILIARY_EVIDENCE, PROFILE_EVIDENCE, BridgeInspector,
+from .runtime.inspection import (AUXILIARY_EVIDENCE, PROFILE_EVIDENCE, RECHECK_EVIDENCE, BridgeInspector,
                                  calibrated_confidence, evidence_paths, matching_evidence)
 from .store import get_prediction, list_predictions
 from .taxonomy import class_metadata
@@ -147,7 +147,8 @@ def _predict(content, filename, model_id, confidence, tile, enhance=True):
             _models[key] = Detector(model_path, device=device)
         if enhance:
             model_hash = _models[key].weights_sha256
-            evidence = [path for name in (PROFILE_EVIDENCE, AUXILIARY_EVIDENCE) for path in evidence_paths(name, model_hash)]
+            evidence = [path for name in (PROFILE_EVIDENCE, AUXILIARY_EVIDENCE, RECHECK_EVIDENCE)
+                        for path in evidence_paths(name, model_hash)]
             evidence.append(location("prepared") / "pilot/manifest.json")
             versions = tuple(path.stat().st_mtime_ns if path.is_file() else 0 for path in evidence)
             inspector_key = (key, versions)
