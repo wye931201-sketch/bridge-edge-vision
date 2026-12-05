@@ -1,11 +1,14 @@
 """Measured multiscale inspection without using image labels at inference time."""
 from dataclasses import asdict, dataclass
+import re
 import time
 
 import cv2
 import numpy as np
 
 from .geometry import class_aware_nms, tile_origins
+from ..paths import location
+from ..utils import read_json, sha256
 
 
 @dataclass(frozen=True)
@@ -31,67 +34,87 @@ class InspectionProfile:
 
 
 PROFILES = {
+    "global": InspectionProfile("global", ()),
     "legacy": InspectionProfile("legacy", (768,), include_global=False, overlap=.2, max_passes=150),
+    "compact": InspectionProfile("compact", (960,), max_passes=24),
     "detail": InspectionProfile("detail", (768, 384)),
     "detail-contrast": InspectionProfile("detail-contrast", (768, 384), contrast_global=True),
 }
 
 
-def resolve_profile(engine, requested="auto"):
-    if requested != "auto":
-        if requested not in PROFILES:
-            raise ValueError("Unknown inspection profile")
-        return requested
-    from ..paths import location
-    from ..utils import read_json, sha256
-    report_path = location("reports") / "inference_profile_comparison.json"
+PROFILE_EVIDENCE = "inference_profile_comparison"
+AUXILIARY_EVIDENCE = "crack_auxiliary_evaluation"
+
+
+def evidence_paths(name, model_hash):
+    reports = location("reports")
+    if re.fullmatch(r"[0-9a-f]{64}", model_hash or ""):
+        yield reports / f"{name}-{model_hash}.json"
+    yield reports / f"{name}.json"
+
+
+def matching_evidence(name, model_hash, weight_key="weights_sha256"):
     manifest = location("prepared") / "pilot/manifest.json"
-    if report_path.is_file() and manifest.is_file():
-        report = read_json(report_path)
-        if (report.get("passed") and report.get("weights_sha256") == engine.weights_sha256
-                and report.get("dataset_manifest_sha256") == sha256(manifest)
-                and report.get("selected_profile") in PROFILES):
-            return report["selected_profile"]
-    return "legacy"
+    if not manifest.is_file():
+        return None
+    dataset_hash = sha256(manifest)
+    for path in evidence_paths(name, model_hash):
+        if path.is_file():
+            report = read_json(path)
+            if (report.get("passed") and report.get(weight_key) == model_hash
+                    and report.get("dataset_manifest_sha256") == dataset_hash):
+                return report
+    return None
+
+
+def calibrated_confidence(report):
+    if not report or not report.get("confidence_sweep") or report.get("selected_profile") not in PROFILES:
+        return None
+    confidence = report.get("confidence")
+    return confidence if isinstance(confidence, (int, float)) and 0 < confidence < 1 else None
 
 
 class BridgeInspector:
     """Use only settings validated for these model bytes and this data version."""
     def __init__(self, engine, profile="auto", crack_mode="auto"):
+        if profile != "auto" and profile not in PROFILES:
+            raise ValueError("Unknown inspection profile")
         if crack_mode not in {"auto", "off"}:
             raise ValueError("Use auto or off for the crack auxiliary")
         self.engine = engine
         self.path, self.weights_sha256 = engine.path, engine.weights_sha256
-        self.profile = resolve_profile(engine, profile)
+        report = matching_evidence(PROFILE_EVIDENCE, self.weights_sha256) if profile == "auto" else None
+        selected = (report or {}).get("selected_profile")
+        self.profile = profile if profile != "auto" else selected if selected in PROFILES else "legacy"
+        self.calibrated_confidence = calibrated_confidence(report)
         self.segmenter, self.crack_settings = None, {}
+        self.crack_fusion = "replace"
         if crack_mode == "auto":
-            from ..paths import location
-            from ..utils import read_json, sha256
-            evidence = location("reports") / "crack_auxiliary_evaluation.json"
-            manifest = location("prepared") / "pilot/manifest.json"
-            if evidence.is_file() and manifest.is_file():
-                record = read_json(evidence)
-                if (record.get("enabled") and record.get("bridge_weights_sha256") == self.weights_sha256
-                        and record.get("dataset_manifest_sha256") == sha256(manifest)
-                        and record.get("base_profile") == self.profile):
-                    from ..crack_segmentation import CrackSegmenter
-                    segmenter = CrackSegmenter()
-                    if segmenter.weights_sha256 != record.get("auxiliary_weights_sha256"):
-                        raise ValueError("Validated auxiliary model changed")
-                    selected = record["selected"]
-                    self.segmenter = segmenter
-                    self.crack_settings = {"threshold": selected["probability_threshold"],
-                                           "min_area": selected["min_native_area"],
-                                           "max_fill_ratio": selected.get("max_fill_ratio", 1.)}
+            record = matching_evidence(AUXILIARY_EVIDENCE, self.weights_sha256, "bridge_weights_sha256")
+            if record and record.get("enabled") and record.get("base_profile") == self.profile:
+                from ..crack_segmentation import CrackSegmenter
+                segmenter = CrackSegmenter()
+                if segmenter.weights_sha256 != record.get("auxiliary_weights_sha256"):
+                    raise ValueError("Validated auxiliary model changed")
+                selected = record["selected"]
+                self.crack_fusion = selected.get("fusion_mode", "replace")
+                self.segmenter = segmenter
+                self.crack_settings = {"threshold": selected["probability_threshold"],
+                                       "min_area": selected["min_native_area"],
+                                       "max_fill_ratio": selected.get("max_fill_ratio", 1.)}
         self.display_name = self.path.name + (" + upstream crack segmenter" if self.segmenter else "")
 
-    def predict(self, image, confidence=.15, tile_size=768):
+    def predict(self, image, confidence=None, tile_size=768):
+        if confidence is None:
+            confidence = self.calibrated_confidence or .15
         result = (self.engine.predict(image, confidence=confidence, tile_size=tile_size) if self.profile == "legacy"
                   else inspect_image(self.engine, image, self.profile, confidence))
         if self.segmenter:
             from ..crack_segmentation import replace_crack_candidates
-            result = replace_crack_candidates(result, self.segmenter.predict(image, **self.crack_settings))
+            result = replace_crack_candidates(result, self.segmenter.predict(image, min_score=confidence, **self.crack_settings),
+                                               mode=self.crack_fusion)
         result["inspection_profile_name"] = self.profile + ("+crack-segmentation" if self.segmenter else "")
+        result["model_display_name"] = self.display_name
         return result
 
 

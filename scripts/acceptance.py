@@ -28,6 +28,7 @@ def validate_result(result):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--url", default="http://127.0.0.1:8765")
+    parser.add_argument("--output", type=Path, default=ROOT / "artifacts/experiments/acceptance.json")
     args = parser.parse_args()
     if not args.url.startswith("http://127.0.0.1:"):
         raise ValueError("Acceptance uploads are restricted to a loopback server")
@@ -39,6 +40,9 @@ def main():
     with httpx.Client(base_url=args.url, timeout=120, trust_env=False) as client:
         health = client.get("/api/health").raise_for_status().json()
         assert health["status"] == "ready" and health["external_api_required"] is False
+        onnx = weights.with_suffix(".onnx")
+        registered = {weights.name: weights, onnx.name: onnx}
+        http_model = registered[health["default_model"]]
         samples = client.get("/api/samples").raise_for_status().json()["samples"]
         assert len(samples) == 12
         sample = samples[0]
@@ -47,7 +51,7 @@ def main():
         result = response.raise_for_status().json()
         validate_result(result)
         saved = client.get(result["json_url"]).raise_for_status().json()
-        assert saved["id"] == result["id"] and saved["weights_sha256"] == sha256(weights)
+        assert saved["id"] == result["id"] and saved["weights_sha256"] == sha256(http_model)
         assert client.get(result["annotated_url"]).raise_for_status().headers["content-type"] == "image/jpeg"
         assert client.get("/api/history/" + result["id"]).raise_for_status().json()["id"] == result["id"]
         assert any(item["id"] == result["id"] for item in client.get("/api/history").raise_for_status().json()["items"])
@@ -82,6 +86,7 @@ def main():
     assert video_result == {"frames_read": 12, "frames_processed": 3}
     report = {"created_utc": utc_now(), "passed": all(item["passed"] for item in parity),
               "weights": weights.name, "weights_sha256": sha256(weights), "dataset_manifest_sha256": dataset_hash,
+              "http_model": http_model.name, "http_model_sha256": sha256(http_model),
               "http_prediction_history_and_downloads": True, "invalid_image_returns_400": True,
               "unicode_filename_verified": True, "tile_count": tiled["tile_count"],
               "parity": parity, "pytorch_detection_total": sum(item["pytorch_detections"] for item in parity),
@@ -92,7 +97,7 @@ def main():
     if report["pytorch_detection_total"] == 0:
         report["passed"] = False
         report["failure"] = "Empty-only detection parity is insufficient acceptance evidence"
-    write_json(ROOT / "artifacts" / "experiments" / "acceptance.json", report)
+    write_json(args.output, report)
     if not report["passed"]:
         raise RuntimeError("Acceptance failed; inspect artifacts/experiments/acceptance.json")
     print("Real HTTP, storage, tiling and 12-image backend parity passed")

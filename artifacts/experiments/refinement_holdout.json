@@ -1,0 +1,139 @@
+{
+  "created_utc": "2026-12-05T03:52:21.950352+00:00",
+  "passed": true,
+  "holdout_manifest_sha256": "f6bcc0ccdcfce2f843e39778cefc97fec39efb6f93ec5824fa773be3a79052db",
+  "images": 128,
+  "selection_weights_sha256": "59f625586e6130f5c5c7d84f3d1aa7e7478d839da75e0dcc8878365751eb86a1",
+  "selection_created_utc": "2026-12-05T03:51:43.017008+00:00",
+  "evaluations": [
+    {
+      "label": "original_yolov8n",
+      "weights": {
+        "filename": "pilot-yolov8n-s2026-r9.pt",
+        "sha256": "8dd346ccb3720053d317f134c6a51c9eb062619022dfd535a1e69a8b35a42d65",
+        "bytes": 6465514
+      },
+      "image_size": 384,
+      "metrics": {
+        "aggregate": {
+          "metrics/precision(B)": 0.1931398477277498,
+          "metrics/recall(B)": 0.11079168899832437,
+          "metrics/mAP50(B)": 0.08643977521829745,
+          "metrics/mAP50-95(B)": 0.026967508315908793,
+          "fitness": 0.026967508315908793
+        },
+        "per_class_with_ground_truth": [
+          {
+            "class_id": 0,
+            "precision": 0.0736662231988747,
+            "recall": 0.045454545454545456,
+            "AP50": 0.03224441561624588,
+            "AP50_95": 0.0123227586575873
+          },
+          {
+            "class_id": 1,
+            "precision": 0.18572578367274403,
+            "recall": 0.12169312169312169,
+            "AP50": 0.07159995195736829,
+            "AP50_95": 0.026850042110196752
+          },
+          {
+            "class_id": 2,
+            "precision": 0.26304795775052825,
+            "recall": 0.10869565217391304,
+            "AP50": 0.10264034761417498,
+            "AP50_95": 0.046315981708672696
+          },
+          {
+            "class_id": 3,
+            "precision": 0.21473988917005624,
+            "recall": 0.16700401455893055,
+            "AP50": 0.109894937400853,
+            "AP50_95": 0.037412467419186184
+          },
+          {
+            "class_id": 4,
+            "precision": 0.22851938484654588,
+            "recall": 0.1111111111111111,
+            "AP50": 0.11581922350284507,
+            "AP50_95": 0.011936291683901043
+          }
+        ],
+        "timings_ms": {
+          "preprocess": 0.14253828124921597,
+          "inference": 3.736423437500136,
+          "loss": 0.0014734375000102773,
+          "postprocess": 1.2132398437536551
+        }
+      }
+    },
+    {
+      "label": "locked_refined_selection",
+      "weights": {
+        "filename": "refine50-s2026-20261117-yolov8n.pt",
+        "sha256": "59f625586e6130f5c5c7d84f3d1aa7e7478d839da75e0dcc8878365751eb86a1",
+        "bytes": 6497258
+      },
+      "image_size": 640,
+      "metrics": {
+        "aggregate": {
+          "metrics/precision(B)": 0.14469975436158303,
+          "metrics/recall(B)": 0.14532572606940214,
+          "metrics/mAP50(B)": 0.09617209387791617,
+          "metrics/mAP50-95(B)": 0.03401694873750865,
+          "fitness": 0.03401694873750865
+        },
+        "per_class_with_ground_truth": [
+          {
+            "class_id": 0,
+            "precision": 0.06519404926420876,
+            "recall": 0.13636363636363635,
+            "AP50": 0.06543037194253422,
+            "AP50_95": 0.011336162363800329
+          },
+          {
+            "class_id": 1,
+            "precision": 0.17825984523236904,
+            "recall": 0.13888762923063627,
+            "AP50": 0.0942282966704557,
+            "AP50_95": 0.039141481455050316
+          },
+          {
+            "class_id": 2,
+            "precision": 0.2259632387899411,
+            "recall": 0.1956521739130435,
+            "AP50": 0.15958108483384315,
+            "AP50_95": 0.05197869236440093
+          },
+          {
+            "class_id": 3,
+            "precision": 0.2540816385213962,
+            "recall": 0.25572519083969464,
+            "AP50": 0.15336243436924876,
+            "AP50_95": 0.06502713860410973
+          },
+          {
+            "class_id": 4,
+            "precision": 0.0,
+            "recall": 0.0,
+            "AP50": 0.008258281573498963,
+            "AP50_95": 0.0026012689001819436
+          }
+        ],
+        "timings_ms": {
+          "preprocess": 0.20894843750340897,
+          "inference": 3.657543750003711,
+          "loss": 0.0015335937426641522,
+          "postprocess": 1.1341773437472114
+        }
+      }
+    }
+  ],
+  "selection_changed_after_holdout": false,
+  "scope": "unused image-level same-source holdout",
+  "evaluation_runtime": {
+    "torch": "2.9.1+cu128",
+    "device": "0",
+    "tf32": false
+  }
+}

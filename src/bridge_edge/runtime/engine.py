@@ -16,6 +16,10 @@ from ..paths import location
 from ..taxonomy import BY_ID, NAMES
 from ..utils import read_json, sha256, utc_now, write_json
 
+MODEL_TITLES = {"yolov8n": "YOLOv8n",
+                "repvit": "RepViT 骨干＋YOLOv8 风格检测器",
+                "repvit-amsf": "RepViT 骨干＋YOLOv8 风格检测器＋多尺度增强"}
+
 
 @dataclass
 class Detection:
@@ -38,13 +42,19 @@ def available_models():
                 continue
             if data.get("dataset_scope") == "pilot" and current_pilot_hash and data.get("dataset_manifest_sha256") != current_pilot_hash:
                 continue
-            entries.append({"id": path.name, "variant": data.get("architecture"), "scope": data.get("dataset_scope"),
+            variant = data.get("architecture")
+            stage = "继续训练" if data.get("parent") else "初始预实验"
+            entries.append({"id": path.name, "variant": variant, "scope": data.get("dataset_scope"),
+                            "display_name": MODEL_TITLES.get(variant, variant or "本地模型") + " · " + stage,
+                            "image_size": data.get("configuration", {}).get("imgsz", 384),
                             "map50_95": data.get("metrics", {}).get("aggregate", {}).get("metrics/mAP50-95(B)")})
     for path in sorted(location("models").glob("*.onnx")):
         export_card = path.with_suffix(".export.json")
         verified = export_card.is_file() and read_json(export_card).get("passed") is True
         if verified and path.with_suffix(".pt").name in {entry["id"] for entry in entries}:
-            entries.append({"id": path.name, "variant": "onnx", "scope": "export of trained detector"})
+            parent = next(entry for entry in entries if entry["id"] == path.with_suffix(".pt").name)
+            entries.append({**parent, "id": path.name, "variant": "onnx", "scope": "export of trained detector",
+                            "display_name": parent["display_name"] + " · ONNX"})
     return entries
 
 
@@ -70,7 +80,7 @@ def decode_image(content: bytes):
 
 
 class Detector:
-    def __init__(self, weights=None, device="auto", image_size=384):
+    def __init__(self, weights=None, device="auto", image_size=None):
         self.path = Path(weights) if weights else latest_weights()
         if not self.path.is_file():
             self.path = location("models") / self.path
@@ -82,19 +92,25 @@ class Detector:
             else:
                 import torch
                 device = "0" if torch.cuda.is_available() else "cpu"
-        self.image_size = image_size
+        if image_size is not None and (isinstance(image_size, bool) or image_size < 32 or image_size % 32):
+            raise ValueError("Inference size must be a positive multiple of 32")
+        self.image_size = image_size or 384
         self.device = device
         self.backend = "onnx" if self.path.suffix == ".onnx" else "pytorch"
         self.weights_sha256 = sha256(self.path)
         if self.backend == "pytorch":
             card = self.path.with_suffix(".json")
             metadata = read_json(card) if card.exists() else {}
+            if image_size is None:
+                self.image_size = int(metadata.get("configuration", {}).get("imgsz", 384))
+                if self.image_size < 32 or self.image_size % 32:
+                    raise ValueError("Recorded training image size is invalid")
             expected = metadata.get("weights", {}).get("sha256")
             if expected and expected != self.weights_sha256:
                 raise ValueError("Checkpoint bytes differ from the recorded trained model")
-            if metadata.get("hardware", {}).get("cudnn_enabled") is False:
+            if isinstance(metadata.get("hardware", {}).get("cudnn_enabled"), bool):
                 import torch
-                torch.backends.cudnn.enabled = False
+                torch.backends.cudnn.enabled = metadata["hardware"]["cudnn_enabled"]
             self.model = load_detector(self.path)
             if dict(self.model.names) != NAMES:
                 raise ValueError("Checkpoint taxonomy differs from this five-class bridge detector")
@@ -155,8 +171,11 @@ class Detector:
             if class_id not in BY_ID:
                 raise ValueError("Unexpected model class")
             spec = BY_ID[class_id]
+            coords = [round(float(value), 2) for value in row[:4]]
+            if coords[2] <= coords[0] or coords[3] <= coords[1]:
+                continue
             findings.append(asdict(Detection(class_id, spec.name, spec.chinese, round(float(row[4]), 6),
-                                             [round(float(value), 2) for value in row[:4]])))
+                                             coords)))
         elapsed = (time.perf_counter() - started) * 1000
         return {"created_utc": utc_now(), "model": self.path.name, "weights_sha256": self.weights_sha256,
                 "backend": self.backend, "device": self.device if self.backend == "pytorch" else "CPUExecutionProvider",
@@ -194,7 +213,7 @@ def save_prediction(image, result, original_name="image"):
     folder.mkdir()
     result = {**result, "id": run_id, "source_filename": Path(original_name).name}
     from ..presentation import render_result_card
-    card, rendering = render_result_card(image, result["detections"], model=result.get("model", ""),
+    card, rendering = render_result_card(image, result["detections"], model=result.get("model_display_name", result.get("model", "")),
                                         confidence=result.get("confidence_threshold", .25),
                                         profile=result.get("inspection_profile_name", "standard"),
                                         crack_mask=result.get("_native_crack_mask"))

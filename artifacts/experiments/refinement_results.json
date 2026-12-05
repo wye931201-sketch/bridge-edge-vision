@@ -1,0 +1,504 @@
+{
+  "created_utc": "2026-12-05T04:09:19.201891+00:00",
+  "passed": true,
+  "dataset_manifest_sha256": "baaf5702c63e6576c811730fc338f3d24e72675fe34f60ad3d6eadc3dd4c6b07",
+  "recipe": {
+    "epochs": 50,
+    "imgsz": 640,
+    "batch": 4,
+    "workers": 2,
+    "cache": "ram",
+    "seed": 2026,
+    "optimizer": "SGD",
+    "lr0": 0.003,
+    "lrf": 0.05,
+    "mosaic": 0.25,
+    "cpu_threads": 4,
+    "cudnn_enabled": true,
+    "cuda_launch_blocking": 0
+  },
+  "experiments": [
+    {
+      "created_utc": "2026-11-17T17:05:47.563035+00:00",
+      "status": "passed",
+      "run_name": "refine50-s2026-20261117-yolov8n",
+      "architecture": "yolov8n",
+      "dataset_scope": "pilot",
+      "dataset_manifest_sha256": "baaf5702c63e6576c811730fc338f3d24e72675fe34f60ad3d6eadc3dd4c6b07",
+      "configuration": {
+        "variant": "yolov8n",
+        "epochs": 50,
+        "imgsz": 640,
+        "batch": 4,
+        "workers": 2,
+        "cache": "ram",
+        "seed": 2026,
+        "optimizer": "SGD",
+        "lr0": 0.003,
+        "lrf": 0.05,
+        "mosaic": 0.25,
+        "cpu_threads": 4,
+        "cudnn_enabled": true,
+        "cuda_launch_blocking": 0
+      },
+      "code_revision": "04d337149ac53870de686e306e1f9b4f13e2f477",
+      "refinement_source_sha256": "09ff7937128f93ba02ffecb42cc7cbbc928ebec688c4bf5d209809b6bd70cf3f",
+      "parent": {
+        "filename": "pilot-yolov8n-s2026-r9.pt",
+        "sha256": "8dd346ccb3720053d317f134c6a51c9eb062619022dfd535a1e69a8b35a42d65",
+        "completed_epochs": 15,
+        "metrics": {
+          "metrics/precision(B)": 0.14198491506458497,
+          "metrics/recall(B)": 0.10530368182542094,
+          "metrics/mAP50(B)": 0.07934110650062069,
+          "metrics/mAP50-95(B)": 0.03194010229732907,
+          "fitness": 0.03194010229732907
+        }
+      },
+      "initial_state_sha256": "9551e60a065be855170c55b1c708c4b72bfd5b8345f889c485df453ebf7d4556",
+      "execution": {
+        "completed_epochs": 50,
+        "batches": 9600,
+        "all_initial_tensors_verified": true
+      },
+      "continuation": "new optimizer and schedule from pilot best weights; not an optimizer-state resume",
+      "hardware": {
+        "torch": "2.9.1+cu128",
+        "cuda": "12.8",
+        "device": "0",
+        "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+        "cudnn_enabled": true,
+        "tf32": false,
+        "amp": false,
+        "cuda_launch_blocking": "0"
+      },
+      "evaluation_scope": "fixed 160-image source validation subset; no independent test claim",
+      "elapsed_seconds": 1051.67,
+      "last_training_losses": {
+        "box_loss": 1.6929068565368652,
+        "cls_loss": 2.193305015563965,
+        "dfl_loss": 1.4617323875427246
+      },
+      "last_validation": {
+        "metrics/precision(B)": 0.2917559802069317,
+        "metrics/recall(B)": 0.14426385208993903,
+        "metrics/mAP50(B)": 0.13586317951547694,
+        "metrics/mAP50-95(B)": 0.06563868508426318
+      },
+      "resumes": [
+        {
+          "started_utc": "2026-12-05T03:39:36.955817+00:00",
+          "completed_epochs_at_checkpoint": 18,
+          "checkpoint_sha256": "91b8dc1118ce674be855117fc45b4013d2ca4fe488a1738faf14111b67705acd",
+          "optimizer_state_present": true,
+          "loaded_state_sha256": "24475e37b531574df65fcbd6b28090e7825be9ec757aab4f90a6f61394ba81be",
+          "refinement_source_sha256": "b093ae39607c4a9bab2f8e1c8e4f41460d2cd7332022cbf3d948dbcf5010a201",
+          "trainer_state_verified": true
+        }
+      ],
+      "finished_at": "2026-12-05T03:51:21.216838+00:00",
+      "metrics": {
+        "aggregate": {
+          "metrics/precision(B)": 0.2917559802069317,
+          "metrics/recall(B)": 0.14426385208993903,
+          "metrics/mAP50(B)": 0.13586317951547694,
+          "metrics/mAP50-95(B)": 0.06563868508426318,
+          "fitness": 0.06563868508426318
+        },
+        "per_class_with_ground_truth": [
+          {
+            "class_id": 0,
+            "precision": 0.22418187692253316,
+            "recall": 0.14102564102564102,
+            "AP50": 0.09088092937750913,
+            "AP50_95": 0.036013399488766994
+          },
+          {
+            "class_id": 1,
+            "precision": 0.2779090318173087,
+            "recall": 0.09782608695652174,
+            "AP50": 0.09131054472251156,
+            "AP50_95": 0.04672426125133405
+          },
+          {
+            "class_id": 2,
+            "precision": 0.575393044572961,
+            "recall": 0.2,
+            "AP50": 0.26910486074382,
+            "AP50_95": 0.1454738161170081
+          },
+          {
+            "class_id": 3,
+            "precision": 0.3812959477218557,
+            "recall": 0.2824675324675325,
+            "AP50": 0.20031502558691833,
+            "AP50_95": 0.08479884196318846
+          },
+          {
+            "class_id": 4,
+            "precision": 0.0,
+            "recall": 0.0,
+            "AP50": 0.02770453714662578,
+            "AP50_95": 0.015183106601018301
+          }
+        ],
+        "timings_ms": {
+          "preprocess": 0.6545743750024258,
+          "inference": 1.8000618749979935,
+          "loss": 0.0008368749945475429,
+          "postprocess": 0.9970312499959278
+        }
+      },
+      "training_seconds": 1055.031,
+      "parameters": 3138975,
+      "weights": {
+        "filename": "refine50-s2026-20261117-yolov8n.pt",
+        "sha256": "59f625586e6130f5c5c7d84f3d1aa7e7478d839da75e0dcc8878365751eb86a1",
+        "bytes": 6497258
+      }
+    },
+    {
+      "created_utc": "2026-11-17T16:37:36.601134+00:00",
+      "status": "passed",
+      "run_name": "refine50-s2026-20261117-repvit",
+      "architecture": "repvit",
+      "dataset_scope": "pilot",
+      "dataset_manifest_sha256": "baaf5702c63e6576c811730fc338f3d24e72675fe34f60ad3d6eadc3dd4c6b07",
+      "configuration": {
+        "variant": "repvit",
+        "epochs": 50,
+        "imgsz": 640,
+        "batch": 4,
+        "workers": 2,
+        "cache": "ram",
+        "seed": 2026,
+        "optimizer": "SGD",
+        "lr0": 0.003,
+        "lrf": 0.05,
+        "mosaic": 0.25,
+        "cpu_threads": 4,
+        "cudnn_enabled": true,
+        "cuda_launch_blocking": 0
+      },
+      "code_revision": "04d337149ac53870de686e306e1f9b4f13e2f477",
+      "refinement_source_sha256": "09ff7937128f93ba02ffecb42cc7cbbc928ebec688c4bf5d209809b6bd70cf3f",
+      "parent": {
+        "filename": "pilot-repvit-s2026-r5.pt",
+        "sha256": "a83e66d32c291217f3be0383b4537c93613461a3f1817a5e79d058377f788139",
+        "completed_epochs": 15,
+        "metrics": {
+          "metrics/precision(B)": 0.19038448644462821,
+          "metrics/recall(B)": 0.06928492424495995,
+          "metrics/mAP50(B)": 0.03814672650668251,
+          "metrics/mAP50-95(B)": 0.010111368782973564,
+          "fitness": 0.010111368782973564
+        }
+      },
+      "initial_state_sha256": "b81d9a682c2837ea5e5c23bc1f2e464d94d2b2b2142e6561f6dc3c7b77a67058",
+      "execution": {
+        "completed_epochs": 50,
+        "batches": 9600,
+        "all_initial_tensors_verified": true
+      },
+      "continuation": "new optimizer and schedule from pilot best weights; not an optimizer-state resume",
+      "hardware": {
+        "torch": "2.9.1+cu128",
+        "cuda": "12.8",
+        "device": "0",
+        "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+        "cudnn_enabled": true,
+        "tf32": false,
+        "amp": false,
+        "cuda_launch_blocking": "0"
+      },
+      "evaluation_scope": "fixed 160-image source validation subset; no independent test claim",
+      "elapsed_seconds": 1684.89,
+      "last_training_losses": {
+        "box_loss": 2.282001495361328,
+        "cls_loss": 2.7158620357513428,
+        "dfl_loss": 2.1619038581848145
+      },
+      "last_validation": {
+        "metrics/precision(B)": 0.31075913866094657,
+        "metrics/recall(B)": 0.12838117192951068,
+        "metrics/mAP50(B)": 0.07856728736613301,
+        "metrics/mAP50-95(B)": 0.032512919868284786
+      },
+      "finished_at": "2026-11-17T17:05:46.496364+00:00",
+      "metrics": {
+        "aggregate": {
+          "metrics/precision(B)": 0.31075913866094657,
+          "metrics/recall(B)": 0.12838117192951068,
+          "metrics/mAP50(B)": 0.07856728736613301,
+          "metrics/mAP50-95(B)": 0.032512919868284786,
+          "fitness": 0.032512919868284786
+        },
+        "per_class_with_ground_truth": [
+          {
+            "class_id": 0,
+            "precision": 0.07105350969842003,
+            "recall": 0.10256410256410256,
+            "AP50": 0.040321858850483505,
+            "AP50_95": 0.013518418785149606
+          },
+          {
+            "class_id": 1,
+            "precision": 0.11928583989165525,
+            "recall": 0.12660964102025696,
+            "AP50": 0.05372335118913441,
+            "AP50_95": 0.025409390671222037
+          },
+          {
+            "class_id": 2,
+            "precision": 0.6675522433039207,
+            "recall": 0.06666666666666667,
+            "AP50": 0.10531358946395225,
+            "AP50_95": 0.041972382675061926
+          },
+          {
+            "class_id": 3,
+            "precision": 0.21309479095280534,
+            "recall": 0.2857142857142857,
+            "AP50": 0.15368503325315477,
+            "AP50_95": 0.05149135970631469
+          },
+          {
+            "class_id": 4,
+            "precision": 0.4828093094579316,
+            "recall": 0.06035116368224145,
+            "AP50": 0.03979260407394014,
+            "AP50_95": 0.0301730475036757
+          }
+        ],
+        "timings_ms": {
+          "preprocess": 0.5224618755164556,
+          "inference": 7.1917593752004905,
+          "loss": 0.0006712503818562254,
+          "postprocess": 0.8654156245029299
+        }
+      },
+      "training_seconds": 1689.91,
+      "parameters": 8648159,
+      "weights": {
+        "filename": "refine50-s2026-20261117-repvit.pt",
+        "sha256": "8c37b24cc28af92ba6a52602b6dd8e2f435c902bec8ab73f5edf6db7aea57264",
+        "bytes": 17823911
+      }
+    },
+    {
+      "created_utc": "2026-11-17T15:59:01.816897+00:00",
+      "status": "passed",
+      "run_name": "refine50-s2026-20261117-repvit-amsf",
+      "architecture": "repvit-amsf",
+      "dataset_scope": "pilot",
+      "dataset_manifest_sha256": "baaf5702c63e6576c811730fc338f3d24e72675fe34f60ad3d6eadc3dd4c6b07",
+      "configuration": {
+        "variant": "repvit-amsf",
+        "epochs": 50,
+        "imgsz": 640,
+        "batch": 4,
+        "workers": 2,
+        "cache": "ram",
+        "seed": 2026,
+        "optimizer": "SGD",
+        "lr0": 0.003,
+        "lrf": 0.05,
+        "mosaic": 0.25,
+        "cpu_threads": 4,
+        "cudnn_enabled": true,
+        "cuda_launch_blocking": 0
+      },
+      "code_revision": "04d337149ac53870de686e306e1f9b4f13e2f477",
+      "refinement_source_sha256": "09ff7937128f93ba02ffecb42cc7cbbc928ebec688c4bf5d209809b6bd70cf3f",
+      "parent": {
+        "filename": "pilot-repvit-amsf-s2026.pt",
+        "sha256": "8f8f856cde4ce05e69c969cad0e5e6c30d0b66a1b2ef708b2e55f9f68e93dbdf",
+        "completed_epochs": 15,
+        "metrics": {
+          "metrics/precision(B)": 0.13068505296422742,
+          "metrics/recall(B)": 0.07236058627362976,
+          "metrics/mAP50(B)": 0.04297862801527861,
+          "metrics/mAP50-95(B)": 0.011344911285259971,
+          "fitness": 0.011344911285259971
+        }
+      },
+      "initial_state_sha256": "86c8b481aa0b30f85a068b28eab2ec2f6e663d7b25d7220200ed75a57b34e412",
+      "execution": {
+        "completed_epochs": 50,
+        "batches": 9600,
+        "all_initial_tensors_verified": true
+      },
+      "continuation": "new optimizer and schedule from pilot best weights; not an optimizer-state resume",
+      "hardware": {
+        "torch": "2.9.1+cu128",
+        "cuda": "12.8",
+        "device": "0",
+        "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+        "cudnn_enabled": true,
+        "tf32": false,
+        "amp": false,
+        "cuda_launch_blocking": "0"
+      },
+      "evaluation_scope": "fixed 160-image source validation subset; no independent test claim",
+      "elapsed_seconds": 2307.6,
+      "last_training_losses": {
+        "box_loss": 2.1977925300598145,
+        "cls_loss": 2.7062559127807617,
+        "dfl_loss": 2.132233142852783
+      },
+      "last_validation": {
+        "metrics/precision(B)": 0.20683897306471027,
+        "metrics/recall(B)": 0.1325924679185549,
+        "metrics/mAP50(B)": 0.0974967182986882,
+        "metrics/mAP50-95(B)": 0.044040892999210664
+      },
+      "finished_at": "2026-11-17T16:37:35.342448+00:00",
+      "metrics": {
+        "aggregate": {
+          "metrics/precision(B)": 0.20683897306471027,
+          "metrics/recall(B)": 0.1325924679185549,
+          "metrics/mAP50(B)": 0.0974967182986882,
+          "metrics/mAP50-95(B)": 0.044040892999210664,
+          "fitness": 0.044040892999210664
+        },
+        "per_class_with_ground_truth": [
+          {
+            "class_id": 0,
+            "precision": 0.08630089540491978,
+            "recall": 0.10256410256410256,
+            "AP50": 0.031417712632118094,
+            "AP50_95": 0.008723846280780321
+          },
+          {
+            "class_id": 1,
+            "precision": 0.13523124860657276,
+            "recall": 0.09782608695652174,
+            "AP50": 0.05455246312183447,
+            "AP50_95": 0.02329197094659325
+          },
+          {
+            "class_id": 2,
+            "precision": 0.37947364861713934,
+            "recall": 0.1111111111111111,
+            "AP50": 0.15629981307589538,
+            "AP50_95": 0.07607174223833268
+          },
+          {
+            "class_id": 3,
+            "precision": 0.2831465566799988,
+            "recall": 0.288961038961039,
+            "AP50": 0.17190061858472502,
+            "AP50_95": 0.057222971511079725
+          },
+          {
+            "class_id": 4,
+            "precision": 0.1500425160149207,
+            "recall": 0.0625,
+            "AP50": 0.07331298407886795,
+            "AP50_95": 0.054893934019267364
+          }
+        ],
+        "timings_ms": {
+          "preprocess": 0.6819949994678609,
+          "inference": 7.7117818749684375,
+          "loss": 0.0007012498826952651,
+          "postprocess": 0.8942831249441952
+        }
+      },
+      "training_seconds": 2313.56,
+      "parameters": 8938047,
+      "weights": {
+        "filename": "refine50-s2026-20261117-repvit-amsf.pt",
+        "sha256": "cd1a5ec939ade5ddfa592414f611209637ba306be4997aeb7f6f2f97d25e72c4",
+        "bytes": 18464253
+      }
+    }
+  ],
+  "selected_by_validation": {
+    "created_utc": "2026-12-05T03:51:43.017008+00:00",
+    "criterion": "highest fixed-pilot validation box mAP50-95 among the three completed continuations",
+    "run_name": "refine50-s2026-20261117-yolov8n",
+    "weights": {
+      "filename": "refine50-s2026-20261117-yolov8n.pt",
+      "sha256": "59f625586e6130f5c5c7d84f3d1aa7e7478d839da75e0dcc8878365751eb86a1",
+      "bytes": 6497258
+    },
+    "architecture": "yolov8n",
+    "configuration": {
+      "variant": "yolov8n",
+      "epochs": 50,
+      "imgsz": 640,
+      "batch": 4,
+      "workers": 2,
+      "cache": "ram",
+      "seed": 2026,
+      "optimizer": "SGD",
+      "lr0": 0.003,
+      "lrf": 0.05,
+      "mosaic": 0.25,
+      "cpu_threads": 4,
+      "cudnn_enabled": true,
+      "cuda_launch_blocking": 0
+    },
+    "dataset_manifest_sha256": "baaf5702c63e6576c811730fc338f3d24e72675fe34f60ad3d6eadc3dd4c6b07",
+    "metrics": {
+      "aggregate": {
+        "metrics/precision(B)": 0.2917559802069317,
+        "metrics/recall(B)": 0.14426385208993903,
+        "metrics/mAP50(B)": 0.13586317951547694,
+        "metrics/mAP50-95(B)": 0.06563868508426318,
+        "fitness": 0.06563868508426318
+      },
+      "per_class_with_ground_truth": [
+        {
+          "class_id": 0,
+          "precision": 0.22418187692253316,
+          "recall": 0.14102564102564102,
+          "AP50": 0.09088092937750913,
+          "AP50_95": 0.036013399488766994
+        },
+        {
+          "class_id": 1,
+          "precision": 0.2779090318173087,
+          "recall": 0.09782608695652174,
+          "AP50": 0.09131054472251156,
+          "AP50_95": 0.04672426125133405
+        },
+        {
+          "class_id": 2,
+          "precision": 0.575393044572961,
+          "recall": 0.2,
+          "AP50": 0.26910486074382,
+          "AP50_95": 0.1454738161170081
+        },
+        {
+          "class_id": 3,
+          "precision": 0.3812959477218557,
+          "recall": 0.2824675324675325,
+          "AP50": 0.20031502558691833,
+          "AP50_95": 0.08479884196318846
+        },
+        {
+          "class_id": 4,
+          "precision": 0.0,
+          "recall": 0.0,
+          "AP50": 0.02770453714662578,
+          "AP50_95": 0.015183106601018301
+        }
+      ],
+      "timings_ms": {
+        "preprocess": 0.6545743750024258,
+        "inference": 1.8000618749979935,
+        "loss": 0.0008368749945475429,
+        "postprocess": 0.9970312499959278
+      }
+    },
+    "holdout_used_for_selection": false
+  },
+  "scope": "15-epoch pilot best checkpoints followed by equal-budget continuations; same-source validation, one seed",
+  "limitations": [
+    "resolution, optimizer and augmentation changed together from the historical pilot",
+    "YOLO and RepViT pretraining sources differ",
+    "single seed; no causal or independent-test superiority claim"
+  ]
+}

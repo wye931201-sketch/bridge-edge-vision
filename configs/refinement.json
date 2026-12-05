@@ -1,0 +1,16 @@
+{
+  "variant": "repvit-amsf",
+  "epochs": 50,
+  "imgsz": 640,
+  "batch": 4,
+  "workers": 2,
+  "cache": "ram",
+  "seed": 2026,
+  "optimizer": "SGD",
+  "lr0": 0.003,
+  "lrf": 0.05,
+  "mosaic": 0.25,
+  "cpu_threads": 4,
+  "cudnn_enabled": true,
+  "cuda_launch_blocking": 0
+}

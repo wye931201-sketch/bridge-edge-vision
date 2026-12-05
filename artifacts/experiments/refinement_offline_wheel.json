@@ -1,0 +1,44 @@
+{
+  "created_utc": "2026-12-05T04:06:23.942350+00:00",
+  "passed": true,
+  "backend": "ONNX Runtime CPU",
+  "pytorch_installed": false,
+  "installed_wheel_outside_checkout": true,
+  "socket_connections_attempted": 0,
+  "outbound_sockets_denied": true,
+  "graph_sha256": "11c8db761f0a8efc8d09bbbe9df8cfd6ef04582093c1bf951984c5328ad36a29",
+  "threshold": 0.1,
+  "profile": "global",
+  "samples": [
+    {
+      "number": 1,
+      "source_sha256": "6099fb928cd2c81c1f4ec1fe7941d85270474e1640b5806e3458d881bc0466b7",
+      "candidate_count": 4,
+      "status": "detected"
+    },
+    {
+      "number": 2,
+      "source_sha256": "c150fbf6a4d2c826d193c68815c03e32f33aa84e75610ae1b1ad009b44cdd2cb",
+      "candidate_count": 1,
+      "status": "detected"
+    },
+    {
+      "number": 3,
+      "source_sha256": "b7b0834393f40727658f4440c2236c59120a71fffffa9fcae6a8c781089c1ee2",
+      "candidate_count": 8,
+      "status": "detected"
+    },
+    {
+      "number": 25,
+      "source_sha256": "fffe66c3ee6679e39b0ec5b7f4505383e7c9f38abc149d470436297b381e66df",
+      "candidate_count": 2,
+      "status": "detected"
+    },
+    {
+      "number": 49,
+      "source_sha256": "40648f6d3cb5e3b1e365fda751403436b57acc3d078a23a3dbcac3aee66aef19",
+      "candidate_count": 3,
+      "status": "detected"
+    }
+  ]
+}

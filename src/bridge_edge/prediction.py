@@ -7,7 +7,7 @@ from .runtime.engine import Detector, decode_image, save_prediction
 from .utils import utc_now, write_json
 
 
-def predict_images(source, weights=None, device="0", confidence=0.25, image_size=384, tile_size=0):
+def predict_images(source, weights=None, device="0", confidence=0.25, image_size=None, tile_size=0):
     source = Path(source)
     paths = sorted(path for path in source.iterdir() if path.suffix.lower() in {".jpg", ".jpeg", ".png", ".webp"}) if source.is_dir() else [source]
     if not paths:

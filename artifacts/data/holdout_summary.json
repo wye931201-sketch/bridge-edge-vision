@@ -1,0 +1,31 @@
+{
+  "created_utc": "2026-11-17T16:54:23.840917+00:00",
+  "profile": "holdout-v1",
+  "pilot_manifest_sha256": "baaf5702c63e6576c811730fc338f3d24e72675fe34f60ad3d6eadc3dd4c6b07",
+  "requested_count": 128,
+  "seed": 20261118,
+  "source": {
+    "dataset": "dacl10k-v2",
+    "upstream_repository": "https://github.com/phiyodr/dacl10k-toolkit",
+    "paper": "https://openaccess.thecvf.com/content/WACV2024/html/Flotzinger_dacl10k_Benchmark_for_Semantic_Bridge_Damage_Segmentation_WACV_2024_paper.html",
+    "mirror": "Voxel51/dacl10k",
+    "revision": "7aa4a3e6fd8818d94bdf51b9d02ea0443808f68b",
+    "samples_sha256": "329e842ee83c700c3717b629ea199faa7a9d3451b2d5fff5923b5f44e8abc588",
+    "effective_data_license": "CC-BY-NC-4.0",
+    "license_note": "Upstream toolkit and mirror metadata.json say BY-NC. The mirror README says BY-4.0. This project follows the more restrictive upstream license; raw data are not redistributed."
+  },
+  "class_box_counts": {
+    "crack": 44,
+    "rust": 262,
+    "exposed_rebar": 46,
+    "spalling": 189,
+    "rockpocket": 9
+  },
+  "selection_sha256": "6dc5edfe2f4c4ed0f9e76d40462aab00758c2b926b2a41b8a73b31d689e961e6",
+  "purpose": "post-selection evaluation only; never used for training or model selection in this round",
+  "limitations": "same source validation split; bridge identity and capture-session independence are unverified; near-duplicate screening is automatic",
+  "images": 128,
+  "negative_images": 31,
+  "skipped_images": 2,
+  "manifest_sha256": "f6bcc0ccdcfce2f843e39778cefc97fec39efb6f93ec5824fa773be3a79052db"
+}

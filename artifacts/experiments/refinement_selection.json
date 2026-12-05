@@ -1,0 +1,81 @@
+{
+  "created_utc": "2026-12-05T03:51:43.017008+00:00",
+  "criterion": "highest fixed-pilot validation box mAP50-95 among the three completed continuations",
+  "run_name": "refine50-s2026-20261117-yolov8n",
+  "weights": {
+    "filename": "refine50-s2026-20261117-yolov8n.pt",
+    "sha256": "59f625586e6130f5c5c7d84f3d1aa7e7478d839da75e0dcc8878365751eb86a1",
+    "bytes": 6497258
+  },
+  "architecture": "yolov8n",
+  "configuration": {
+    "variant": "yolov8n",
+    "epochs": 50,
+    "imgsz": 640,
+    "batch": 4,
+    "workers": 2,
+    "cache": "ram",
+    "seed": 2026,
+    "optimizer": "SGD",
+    "lr0": 0.003,
+    "lrf": 0.05,
+    "mosaic": 0.25,
+    "cpu_threads": 4,
+    "cudnn_enabled": true,
+    "cuda_launch_blocking": 0
+  },
+  "dataset_manifest_sha256": "baaf5702c63e6576c811730fc338f3d24e72675fe34f60ad3d6eadc3dd4c6b07",
+  "metrics": {
+    "aggregate": {
+      "metrics/precision(B)": 0.2917559802069317,
+      "metrics/recall(B)": 0.14426385208993903,
+      "metrics/mAP50(B)": 0.13586317951547694,
+      "metrics/mAP50-95(B)": 0.06563868508426318,
+      "fitness": 0.06563868508426318
+    },
+    "per_class_with_ground_truth": [
+      {
+        "class_id": 0,
+        "precision": 0.22418187692253316,
+        "recall": 0.14102564102564102,
+        "AP50": 0.09088092937750913,
+        "AP50_95": 0.036013399488766994
+      },
+      {
+        "class_id": 1,
+        "precision": 0.2779090318173087,
+        "recall": 0.09782608695652174,
+        "AP50": 0.09131054472251156,
+        "AP50_95": 0.04672426125133405
+      },
+      {
+        "class_id": 2,
+        "precision": 0.575393044572961,
+        "recall": 0.2,
+        "AP50": 0.26910486074382,
+        "AP50_95": 0.1454738161170081
+      },
+      {
+        "class_id": 3,
+        "precision": 0.3812959477218557,
+        "recall": 0.2824675324675325,
+        "AP50": 0.20031502558691833,
+        "AP50_95": 0.08479884196318846
+      },
+      {
+        "class_id": 4,
+        "precision": 0.0,
+        "recall": 0.0,
+        "AP50": 0.02770453714662578,
+        "AP50_95": 0.015183106601018301
+      }
+    ],
+    "timings_ms": {
+      "preprocess": 0.6545743750024258,
+      "inference": 1.8000618749979935,
+      "loss": 0.0008368749945475429,
+      "postprocess": 0.9970312499959278
+    }
+  },
+  "holdout_used_for_selection": false
+}

@@ -3,6 +3,7 @@ import sys
 import tempfile
 import unittest
 from unittest.mock import patch
+from types import SimpleNamespace
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from bridge_edge.store import get_prediction, list_predictions, record_prediction
@@ -12,6 +13,18 @@ from bridge_edge.utils import write_json, sha256
 
 
 class LocalStorageTests(unittest.TestCase):
+    def test_pytorch_inference_uses_trained_size_and_allows_explicit_override(self):
+        from bridge_edge.taxonomy import NAMES
+        with tempfile.TemporaryDirectory() as temporary:
+            weights = Path(temporary) / "model.pt"
+            weights.write_bytes(b"fixture")
+            write_json(weights.with_suffix(".json"), {"configuration": {"imgsz": 640}})
+            with patch("bridge_edge.runtime.engine.load_detector", return_value=SimpleNamespace(names=NAMES)):
+                self.assertEqual(Detector(weights, device="cpu").image_size, 640)
+                self.assertEqual(Detector(weights, device="cpu", image_size=384).image_size, 384)
+                with self.assertRaises(ValueError):
+                    Detector(weights, device="cpu", image_size=641)
+
     def test_saved_empty_prediction_is_an_explicit_result_card(self):
         import numpy as np
         from PIL import Image

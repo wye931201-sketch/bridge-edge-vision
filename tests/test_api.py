@@ -11,6 +11,13 @@ from bridge_edge.server import app
 
 
 class ApiContractTests(unittest.TestCase):
+    @patch("bridge_edge.server.latest_weights", return_value=Path("selected.pt"))
+    def test_default_uses_verified_onnx_entry_when_available(self, _):
+        from bridge_edge.server import default_model_id
+        self.assertEqual(default_model_id([{"id": "selected.pt"}, {"id": "selected.onnx"}]), "selected.onnx")
+        self.assertEqual(default_model_id([{"id": "selected.pt"}]), "selected.pt")
+        self.assertIsNone(default_model_id([]))
+
     def setUp(self):
         self.client = TestClient(app)
 

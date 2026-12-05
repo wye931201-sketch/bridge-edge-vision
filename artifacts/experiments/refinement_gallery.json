@@ -1,0 +1,30 @@
+{
+  "created_utc": "2026-12-05T04:07:53.829492+00:00",
+  "passed": true,
+  "pairs": 96,
+  "image_files": 192,
+  "same_source_photographs": true,
+  "all_images_decoded": true,
+  "activation_method": "atomic updates to generated files",
+  "same_industrial_model": true,
+  "research_gallery_verified": true,
+  "previous_status_counts": {
+    "detected": 74,
+    "target_missed": 16,
+    "empty": 6
+  },
+  "status_counts": {
+    "detected": 71,
+    "target_missed": 14,
+    "empty": 11
+  },
+  "weights": "refine50-s2026-20261117-yolov8n.pt",
+  "graph": "refine50-s2026-20261117-yolov8n.onnx",
+  "graph_sha256": "11c8db761f0a8efc8d09bbbe9df8cfd6ef04582093c1bf951984c5328ad36a29",
+  "inspection_profile": "global",
+  "bridge_confidence": 0.1,
+  "industrial_confidence": 0.15,
+  "dataset_manifest_sha256": "baaf5702c63e6576c811730fc338f3d24e72675fe34f60ad3d6eadc3dd4c6b07",
+  "crack_auxiliary_active": false,
+  "scope": "image integrity and display-status counts; accuracy is measured in the validation evaluation"
+}

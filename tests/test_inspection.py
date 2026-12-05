@@ -2,6 +2,7 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 from PIL import Image, ImageChops
@@ -9,7 +10,8 @@ from PIL import Image, ImageChops
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from bridge_edge.evaluation import match_detections, read_yolo_boxes, summarize_detection_records
 from bridge_edge.presentation import render_result_card, result_state
-from bridge_edge.runtime.inspection import InspectionProfile, inference_views, inspect_image
+from bridge_edge.runtime.inspection import BridgeInspector, InspectionProfile, inference_views, inspect_image
+from bridge_edge.utils import sha256, write_json
 
 
 def finding(class_id=0, box=(0, 0, 10, 10), confidence=.9):
@@ -18,6 +20,30 @@ def finding(class_id=0, box=(0, 0, 10, 10), confidence=.9):
 
 
 class ViewTests(unittest.TestCase):
+    def test_model_specific_threshold_is_applied_and_explicit_value_overrides_it(self):
+        class Engine:
+            path = Path("fixture.onnx")
+            weights_sha256 = "a" * 64
+
+            def predict(self, image, confidence, **kwargs):
+                return {"detections": [], "finding_count": 0, "confidence_threshold": confidence}
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            manifest = write_json(root / "prepared/pilot/manifest.json", {})
+            write_json(root / "reports" / ("inference_profile_comparison-" + Engine.weights_sha256 + ".json"),
+                       {"passed": True, "dataset_manifest_sha256": sha256(manifest),
+                        "weights_sha256": Engine.weights_sha256, "selected_profile": "global",
+                        "confidence_sweep": [.10, .20, .30], "confidence": .20})
+            with patch("bridge_edge.runtime.inspection.location", side_effect=lambda key: root / key):
+                model = Engine()
+                inspector = BridgeInspector(model, crack_mode="off")
+                image = np.zeros((20, 20, 3), dtype=np.uint8)
+                self.assertEqual(inspector.predict(image)["confidence_threshold"], .20)
+                self.assertEqual(inspector.predict(image, confidence=.6)["confidence_threshold"], .6)
+                model.weights_sha256 = "b" * 64
+                self.assertIsNone(BridgeInspector(model, crack_mode="off").calibrated_confidence)
+
     def test_large_images_adapt_scale_to_a_fixed_budget_and_keep_full_coverage(self):
         profile = InspectionProfile("bounded", (384,), max_passes=16)
         views = inference_views((8000, 10000, 3), profile)
@@ -82,6 +108,21 @@ class MatchingTests(unittest.TestCase):
 
 
 class PresentationTests(unittest.TestCase):
+    def test_another_box_does_not_erase_caption_or_crack_mask(self):
+        image = np.zeros((480, 800, 3), dtype=np.uint8)
+        crack = finding(box=(50, 220, 240, 360))
+        crossing = finding(1, (85, 140, 125, 260), confidence=.7)
+        first, meta = render_result_card(image, [crack])
+        second, _ = render_result_card(image, [crack, crossing])
+        point = (105, meta["header_height"] + 213)
+        self.assertEqual(first.getpixel(point), (245, 99, 77))
+        self.assertEqual(second.getpixel(point), first.getpixel(point))
+        mask = np.zeros((480, 800), dtype=np.uint8)
+        mask[280:290, 100:110] = 1
+        marked, _ = render_result_card(image, [crack, crossing], crack_mask=mask)
+        pixel = (105, meta["header_height"] + 285)
+        self.assertGreater(marked.getpixel(pixel)[0], second.getpixel(pixel)[0])
+
     def test_empty_result_has_visible_status_without_inventing_a_box(self):
         image = np.zeros((60, 100, 3), dtype=np.uint8)
         before = image.copy()

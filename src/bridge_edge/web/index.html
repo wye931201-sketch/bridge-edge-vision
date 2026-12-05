@@ -18,7 +18,8 @@
       <section class="panel settings"><div class="panel-heading"><span><b class="number">02</b> 检测设置</span><span class="pill">本地运行</span></div>
         <label class="field-label" for="model">检测模型</label><select id="model"><option>正在读取模型</option></select><p class="help" id="model-note">初次加载模型可能需要几秒。</p>
         <div class="threshold-label"><label class="field-label" for="confidence">置信度阈值</label><strong id="confidence-value">0.25</strong></div><input type="range" id="confidence" min="0.05" max="0.85" step="0.05" value="0.25"><div class="range-hints"><span>保留更多候选</span><span>减少低分候选</span></div>
-        <label class="toggle"><input type="checkbox" id="tile"><span><b>高分辨率切片</b><small>适合局部细小缺陷，处理耗时会增加</small></span></label>
+        <label class="toggle"><input type="checkbox" id="enhance" checked><span><b>使用已验证的优化方案</b><small>自动采用与当前模型匹配的推理方案</small></span></label>
+        <label class="toggle"><input type="checkbox" id="tile"><span><b>基础方案高分辨率切片</b><small>未启用优化方案时生效，处理耗时会增加</small></span></label>
         <button class="button primary" id="detect" disabled><span>开始检测</span><span>→</span></button><div role="alert" id="error" class="error hidden"></div>
       </section>
       <section class="panel result"><div class="panel-heading"><span><b class="number">03</b> 检测结果</span><span id="result-status" class="muted">待运行</span></div><div class="empty" id="empty-result">检测完成后，这里会显示类别、<br>位置与置信度。</div><div id="result-body" class="hidden"><div class="metrics"><div><strong id="finding-count">0</strong><small>个缺陷候选</small></div><div><strong id="latency">—</strong><small>ms · 检测流程耗时</small></div></div><div id="findings"></div><div class="downloads"><a id="download-image" class="button secondary" download>标注图片 ↗</a><a id="download-json" class="button secondary" download>JSON 记录 ↗</a></div></div></section>

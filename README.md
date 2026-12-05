@@ -8,6 +8,8 @@
 
 对比输出已升级为带明确状态的结果卡：没有检出时直接显示“未检出，需复核”；出现其他类别时显示“目标类别未检出”。新增有推理次数上限的多尺度方案、经过验证的专用裂缝分割辅助，以及可按漏检状态筛选的对比页。[优化实测与限制](docs/INSPECTION_OPTIMIZATION.md)。
 
+三组模型已追加 50 轮训练。可以查看验证排名、逐类成绩、同源留出评估和本机 ONNX 部署结果。[本轮实验记录](docs/REFINEMENT_RESULTS.md) · [复现协议](docs/OPTIMIZATION_PROTOCOL.md)
+
 > 研究状态：v0.1 工程与预实验。完整实验数据见 `artifacts/experiments/pilot_results.json`（运行预实验后生成）。预实验不等于论文最终结果，也不构成结构安全鉴定。
 
 <!-- experiment-status:start -->
@@ -16,8 +18,8 @@
 | 模型 | mAP50 | mAP50–95 |
 |---|---:|---:|
 | yolov8n | 7.93% | 3.19% |
-| repvit | 3.81% | 1.01% |
-| repvit-amsf | 4.30% | 1.13% |
+| RepViT 骨干＋YOLOv8 风格检测器 | 3.81% | 1.01% |
+| 上述检测器＋AMSF 多尺度增强 | 4.30% | 1.13% |
 
 这是单种子小样本预实验，当前精度还需要改进。完整数值、限制与设备实测见[模型卡](docs/MODEL_CARD.md)和[实验 JSON](artifacts/experiments/pilot_results.json)。
 <!-- experiment-status:end -->
@@ -137,6 +139,8 @@ python main.py gallery --output path/to/四类对比
 ```
 
 检测服务启动后，可访问 **http://127.0.0.1:8765/comparison/** 查看已导出的图片，浏览器首页也有对比入口。
+
+继续训练的模型可在网页下拉列表换用。标有 ONNX 的版本可在 CPU 上运行，选择模型后页面会显示其输入尺寸。要单独导出指定模型的对比图，可给 `gallery` 传入 `--weights` 和新的 `--output`。
 
 验证并启用可选的增强推理（需要先有本项目训练权重与固定验证集）：
 

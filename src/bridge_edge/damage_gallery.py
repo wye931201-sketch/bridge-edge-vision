@@ -26,9 +26,12 @@ def select_bridge_groups(records, count):
     return groups
 
 
-def export_damage_gallery(output=None, per_category=24, confidence=.15, tile_size=768, profile="auto", crack_mode="auto"):
-    if not 1 <= per_category <= 24 or not 0 <= confidence <= 1 or tile_size < 0:
+def export_damage_gallery(output=None, per_category=24, confidence=None, tile_size=768, profile="auto",
+                          crack_mode="auto", weights=None, report_tag=None):
+    if not 1 <= per_category <= 24 or (confidence is not None and not 0 <= confidence <= 1) or tile_size < 0:
         raise ValueError("Use 1–24 images per category and valid inference settings")
+    if report_tag and not report_tag.replace("-", "").isalnum():
+        raise ValueError("Use a simple gallery report tag")
     destination = Path(output).expanduser().resolve() if output else workspace() / "对比"
     if destination.exists():
         raise FileExistsError("The output already exists; choose a new folder")
@@ -37,9 +40,11 @@ def export_damage_gallery(output=None, per_category=24, confidence=.15, tile_siz
     assets = read_json(location("reports") / "industrial_assets.json")
     if not assets["passed"]:
         raise ValueError("Run scripts/download_industrial.py first")
-    bridge_weights = latest_weights().with_suffix(".onnx")
+    bridge_weights = Path(weights) if weights else latest_weights().with_suffix(".onnx")
     bridge, industrial = BridgeInspector(Detector(bridge_weights, device="cpu"), profile, crack_mode), IndustrialDetector()
     profile = bridge.profile
+    bridge_threshold = (bridge.calibrated_confidence or .15) if confidence is None else confidence
+    scratch_threshold = .15 if confidence is None else confidence
     tasks = []
     for chinese, records in groups:
         tasks += [(chinese, location("raw") / item["source_path"], item["sha256"], bridge, None) for item in records]
@@ -58,16 +63,18 @@ def export_damage_gallery(output=None, per_category=24, confidence=.15, tile_siz
                 raise ValueError("Source photograph changed: " + source.name)
             image = decode_image(source.read_bytes())
             if engine is bridge:
-                result = engine.predict(image, confidence=confidence, tile_size=tile_size)
+                threshold = bridge_threshold
+                result = engine.predict(image, confidence=threshold, tile_size=768 if bridge.calibrated_confidence else tile_size)
             else:
-                result = engine.predict(image, confidence=confidence)
+                threshold = scratch_threshold
+                result = engine.predict(image, confidence=threshold)
             folder = staging / str(number)
             folder.mkdir()
             original = folder / ("原始图片" + source.suffix.lower())
             rendered = folder / "识别结果.jpg"
             shutil.copyfile(source, original)
             card, rendering = render_result_card(image, result["detections"], category=category,
-                                                 model=getattr(engine, "display_name", engine.path.name), confidence=confidence,
+                                                 model=getattr(engine, "display_name", engine.path.name), confidence=threshold,
                                                  profile=result.get("inspection_profile_name", "industrial"),
                                                  palette=palette, crack_mask=result.get("_native_crack_mask"))
             card.save(rendered, quality=95)
@@ -78,7 +85,9 @@ def export_damage_gallery(output=None, per_category=24, confidence=.15, tile_siz
             items.append({"number": number, "category": category, "source_filename": source.name,
                           "source_path": str(source), "original": original.name, "original_sha256": expected_hash,
                           "annotated_sha256": sha256(rendered), "model": engine.path.name,
-                          "weights_sha256": engine.weights_sha256, "tile_size": tile_size if engine is bridge else 0,
+                          "weights_sha256": engine.weights_sha256,
+                          "tile_size": (768 if bridge.calibrated_confidence else tile_size) if engine is bridge and profile == "legacy" else 0,
+                          "confidence_threshold": threshold,
                           "finding_count": result["finding_count"], "detections": result["detections"],
                           "inspection_profile": result.get("inspection_profile_name", "industrial"), "rendering": rendering,
                           "model_display_name": getattr(engine, "display_name", engine.path.name),
@@ -88,15 +97,17 @@ def export_damage_gallery(output=None, per_category=24, confidence=.15, tile_siz
                        "前三组使用本项目桥梁模型；工业划痕组使用 winthegame259 的公开 NEU-DET 预训练模型。"
                        + ("裂缝辅助分支来自 Cucom/UAVCrack-R10 的一个 ResNet34 分割模型，红色像素为模型预测区域；其数值为区域平均概率。" if bridge.segmenter else "")
                        + "外部模型训练数据与这些照片是否重叠尚未确认，本页用于展示，不作为独立测试成绩。")
-        _gallery(staging, items, confidence, "桥梁 ONNX + 工业 ONNX", [], tile_size, description)
+        _gallery(staging, items, bridge_threshold, "桥梁 ONNX + 工业 ONNX", [], tile_size, description)
         staging.rename(destination)
     report = {"created_utc": utc_now(), "passed": True, "output": str(destination), "pairs": len(items),
-              "per_category": per_category, "confidence_threshold": confidence, "dataset_manifest_sha256": sha256(manifest),
+              "per_category": per_category, "confidence_threshold": bridge_threshold, "industrial_confidence_threshold": scratch_threshold,
+              "dataset_manifest_sha256": sha256(manifest),
               "bridge_weights_sha256": bridge.weights_sha256, "industrial_weights_sha256": industrial.weights_sha256,
               "industrial_model_origin": "upstream pretrained release, not trained in this project",
               "inspection_profile": profile, "crack_auxiliary_settings": bridge.crack_settings,
               "crack_auxiliary_weights_sha256": bridge.segmenter.weights_sha256 if bridge.segmenter else None,
               "root_files": ["打开对比.html", "gallery.css", "gallery.js"],
               "independent_test_claimed": False, "items": items}
-    write_json(location("reports") / "latest_damage_gallery.json", report)
+    name = "damage-gallery-" + report_tag + ".json" if report_tag else "latest_damage_gallery.json"
+    write_json(location("reports") / name, report)
     return report

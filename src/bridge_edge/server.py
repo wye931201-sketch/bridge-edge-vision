@@ -11,6 +11,8 @@ from starlette.concurrency import run_in_threadpool
 
 from .paths import location, workspace
 from .runtime.engine import Detector, available_models, decode_image, latest_weights, save_prediction
+from .runtime.inspection import (AUXILIARY_EVIDENCE, PROFILE_EVIDENCE, BridgeInspector,
+                                 calibrated_confidence, evidence_paths, matching_evidence)
 from .store import get_prediction, list_predictions
 from .taxonomy import class_metadata
 from .utils import read_json
@@ -19,6 +21,7 @@ WEB = Path(__file__).parent / "web"
 app = FastAPI(title="Bridge Edge Vision", version="0.1.0", docs_url=None, redoc_url=None)
 app.mount("/assets", StaticFiles(directory=WEB), name="assets")
 _models = {}
+_inspectors = {}
 _inference_lock = Lock()
 
 
@@ -63,21 +66,41 @@ def comparison_image(number: str, filename: str):
 
 @lru_cache(maxsize=1)
 def hardware():
-    import torch
+    try:
+        import torch
+    except ImportError:
+        return {"cuda_available": False, "device": "CPU"}
     return {"cuda_available": torch.cuda.is_available(), "device": torch.cuda.get_device_name(0) if torch.cuda.is_available() else "CPU"}
 
 
 @app.get("/api/health")
 def health():
     entries = available_models()
+    default_model = default_model_id(entries)
+    for entry in entries:
+        card = (location("models") / entry["id"]).with_suffix(".export.json")
+        if entry["id"].endswith(".onnx") and card.is_file():
+            checksum = read_json(card).get("sha256")
+            if checksum:
+                entry["recommended_confidence"] = calibrated_confidence(matching_evidence(PROFILE_EVIDENCE, checksum))
+    return {"status": "ready" if entries else "model_not_ready", "mode": "local", "hardware": hardware(),
+            "models": entries, "default_model": default_model, "classes": class_metadata(), "external_api_required": False}
+
+
+def default_model_id(entries):
+    if not entries:
+        return None
     try:
         default_model = latest_weights().name
     except (FileNotFoundError, KeyError):
         default_model = None
     if default_model not in {entry["id"] for entry in entries}:
         default_model = entries[0]["id"] if entries else None
-    return {"status": "ready" if entries else "model_not_ready", "mode": "local", "hardware": hardware(),
-            "models": entries, "default_model": default_model, "classes": class_metadata(), "external_api_required": False}
+    if default_model:
+        exported = Path(default_model).with_suffix(".onnx").name
+        if exported in {entry["id"] for entry in entries}:
+            default_model = exported
+    return default_model
 
 
 def _sample_map():
@@ -103,9 +126,12 @@ def sample_image(name: str):
     return FileResponse(path, media_type="image/jpeg")
 
 
-def _predict(content, filename, model_id, confidence, tile):
-    registry = {entry["id"] for entry in available_models()}
-    model_id = model_id or latest_weights().name
+def _predict(content, filename, model_id, confidence, tile, enhance=True):
+    entries = available_models()
+    registry = {entry["id"] for entry in entries}
+    model_id = model_id or default_model_id(entries)
+    if model_id is None:
+        raise FileNotFoundError("No registered model")
     if model_id not in registry:
         raise ValueError("请从已训练模型列表选择模型")
     image = decode_image(content)
@@ -117,8 +143,23 @@ def _predict(content, filename, model_id, confidence, tile):
         if key not in _models:
             # Avoid keeping every experimental model resident on an 8GB GPU.
             _models.clear()
+            _inspectors.clear()
             _models[key] = Detector(model_path, device=device)
-        result = _models[key].predict(image, confidence=confidence, tile_size=768 if tile else 0)
+        if enhance:
+            model_hash = _models[key].weights_sha256
+            evidence = [path for name in (PROFILE_EVIDENCE, AUXILIARY_EVIDENCE) for path in evidence_paths(name, model_hash)]
+            evidence.append(location("prepared") / "pilot/manifest.json")
+            versions = tuple(path.stat().st_mtime_ns if path.is_file() else 0 for path in evidence)
+            inspector_key = (key, versions)
+            if inspector_key not in _inspectors:
+                _inspectors.clear()
+                _inspectors[inspector_key] = BridgeInspector(_models[key])
+            inspector = _inspectors[inspector_key]
+            threshold = confidence if confidence is not None else inspector.calibrated_confidence or .25
+            result = inspector.predict(image, confidence=threshold, tile_size=768 if tile or inspector.calibrated_confidence else 0)
+        else:
+            threshold = .25 if confidence is None else confidence
+            result = _models[key].predict(image, confidence=threshold, tile_size=768 if tile else 0)
     saved = save_prediction(image, result, filename)
     saved["annotated_url"] = f"/api/artifacts/{saved['id']}/annotated.jpg"
     saved["json_url"] = f"/api/artifacts/{saved['id']}/result.json"
@@ -126,14 +167,14 @@ def _predict(content, filename, model_id, confidence, tile):
 
 
 @app.post("/api/predict")
-async def predict(request: Request, filename: str = "image.jpg", model: str = "", confidence: float = 0.25, tile: bool = False):
+async def predict(request: Request, filename: str = "image.jpg", model: str = "", confidence: float | None = None, tile: bool = False, enhance: bool = True):
     content = bytearray()
     async for block in request.stream():
         content.extend(block)
         if len(content) > 25 * 1024 * 1024:
             raise HTTPException(413, "图片超过 25 MiB")
     try:
-        return await run_in_threadpool(_predict, bytes(content), Path(filename).name, model, confidence, tile)
+        return await run_in_threadpool(_predict, bytes(content), Path(filename).name, model, confidence, tile, enhance)
     except FileNotFoundError as error:
         raise HTTPException(503, "模型尚未就绪，请先完成训练") from error
     except ValueError as error:

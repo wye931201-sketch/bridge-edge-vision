@@ -9,10 +9,10 @@ from .runtime.geometry import class_aware_nms
 from .utils import read_json, sha256
 
 
-def component_detections(probability, image_shape, threshold=.4, min_area=24, max_fill_ratio=1., return_mask=False):
+def component_detections(probability, image_shape, threshold=.4, min_area=24, max_fill_ratio=1., return_mask=False, min_score=0.):
     if probability.ndim != 2 or not np.isfinite(probability).all() or not 0 <= probability.min() <= probability.max() <= 1:
         raise ValueError("Expected a finite two-dimensional probability map")
-    if not 0 < threshold < 1 or min_area < 1 or not 0 < max_fill_ratio <= 1:
+    if not 0 < threshold < 1 or min_area < 1 or not 0 < max_fill_ratio <= 1 or not 0 <= min_score <= 1:
         raise ValueError("Invalid segmentation thresholds")
     binary = (probability >= threshold).astype(np.uint8)
     count, labels, stats, _ = cv2.connectedComponentsWithStats(binary, connectivity=8)
@@ -25,9 +25,11 @@ def component_detections(probability, image_shape, threshold=.4, min_area=24, ma
         fill_ratio = float(area) / (int(bw) * int(bh))
         if area < min_area or fill_ratio > max_fill_ratio:
             continue
+        score = float(probability[labels == index].mean())
+        if score < min_score:
+            continue
         if return_mask:
             accepted_mask[labels == index] = 1
-        score = float(probability[labels == index].mean())
         detections.append({"class_id": 0, "label": "crack", "chinese": "裂缝",
                            "confidence": round(score, 6),
                            "xyxy": [round(float(value), 2) for value in (x * width / pw, y * height / ph,
@@ -62,19 +64,35 @@ class CrackSegmenter:
             raise ValueError("Crack segmenter produced non-finite logits")
         return 1 / (1 + np.exp(-np.clip(logits, -80, 80)))
 
-    def predict(self, image, threshold=.4, min_area=24, max_fill_ratio=1.):
+    def predict(self, image, threshold=.4, min_area=24, max_fill_ratio=1., min_score=0.):
         started = time.perf_counter()
         probability = self.probability(image)
-        detections, mask = component_detections(probability, image.shape, threshold, min_area, max_fill_ratio, return_mask=True)
+        detections, mask = component_detections(probability, image.shape, threshold, min_area, max_fill_ratio,
+                                               return_mask=True, min_score=min_score)
         return {"detections": detections, "finding_count": len(detections), "threshold": threshold,
                 "min_native_mask_area": min_area, "max_fill_ratio": max_fill_ratio, "_native_crack_mask": mask,
+                "min_component_score": min_score,
                 "model": self.path.name, "weights_sha256": self.weights_sha256,
                 "total_latency_ms": (time.perf_counter() - started) * 1000,
                 "scope": "one upstream graph on resized photos; no ensemble score or physical dimensions claimed"}
 
 
-def replace_crack_candidates(base_result, segmentation_result):
-    detections = [item for item in base_result["detections"] if item["label"] != "crack"] + segmentation_result["detections"]
+def select_auxiliary(candidates, legacy, detector):
+    """An auxiliary must preserve the stronger detector operating point."""
+    minimum_f1 = max(legacy["micro"]["f1"], detector["micro"]["f1"])
+    minimum_crack_f1 = max(legacy["per_class"]["crack"]["f1"], detector["per_class"]["crack"]["f1"])
+    minimum_precision = max(legacy["per_class"]["crack"]["precision"], detector["per_class"]["crack"]["precision"])
+    acceptable = [row for row in candidates if row["micro"]["f1"] >= minimum_f1
+                  and row["per_class"]["crack"]["f1"] > minimum_crack_f1
+                  and row["per_class"]["crack"]["precision"] >= minimum_precision]
+    return max(acceptable, key=lambda row: (row["per_class"]["crack"]["f1"], row["micro"]["f1"])) if acceptable else None
+
+
+def replace_crack_candidates(base_result, segmentation_result, mode="replace"):
+    if mode not in {"replace", "union"}:
+        raise ValueError("Unknown crack fusion mode")
+    retained = [item for item in base_result["detections"] if mode == "union" or item["label"] != "crack"]
+    detections = retained + segmentation_result["detections"]
     if detections:
         keep = class_aware_nms(np.asarray([item["xyxy"] for item in detections]),
                                np.asarray([item["confidence"] for item in detections]),
@@ -82,6 +100,6 @@ def replace_crack_candidates(base_result, segmentation_result):
         detections = [detections[index] for index in keep]
     return {**base_result, "detections": detections, "finding_count": len(detections),
             "total_latency_ms": base_result.get("total_latency_ms", 0) + segmentation_result["total_latency_ms"],
-            "crack_auxiliary": {key: value for key, value in segmentation_result.items() if key != "detections" and not key.startswith("_")},
+            "crack_auxiliary": {"fusion_mode": mode, **{key: value for key, value in segmentation_result.items() if key != "detections" and not key.startswith("_")}},
             "_native_crack_mask": segmentation_result.get("_native_crack_mask"),
-            "score_interpretation": "detector confidence for non-crack boxes; mean segmentation probability for crack components"}
+            "score_interpretation": "detector confidence for detector boxes; mean segmentation probability for crack components"}

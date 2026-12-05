@@ -44,6 +44,26 @@ def _fit(draw, text, font, width):
     return text + "…"
 
 
+def _caption_position(box, label_size, photo_size, occupied):
+    plate_width, plate_height = label_size
+    width, height = photo_size
+    left, top, right, bottom = box
+    above = top - plate_height - 4
+    anchors = [(left, above), (right - plate_width, above), (right + 4, top),
+               (left - plate_width - 4, top), (left, bottom + 4), (left, top + 4)]
+    fallback = None
+    for x, y in anchors:
+        x = round(max(0, min(x, width - plate_width)))
+        y = round(max(0, min(y, height - plate_height)))
+        rect = (x, y, x + plate_width, y + plate_height)
+        if fallback is None:
+            fallback = rect
+        if all(rect[2] + 3 < other[0] or other[2] + 3 < rect[0]
+               or rect[3] + 3 < other[1] or other[3] + 3 < rect[1] for other in occupied):
+            return rect
+    return fallback
+
+
 def render_result_card(image, detections, category=None, model="", confidence=.15, profile="standard", palette=None, crack_mask=None):
     """Add a separate status header; only actual predictions mark the photo."""
     expected = EXPECTED_LABELS.get(category)
@@ -54,6 +74,15 @@ def render_result_card(image, detections, category=None, model="", confidence=.1
     width, height = round(source_width * scale), round(source_height * scale)
     photograph = Image.fromarray(image[:, :, ::-1]).resize((width, height), Image.Resampling.BICUBIC)
     overlay = Image.new("RGBA", photograph.size, (0, 0, 0, 0))
+    drawing = ImageDraw.Draw(overlay)
+    boxes = []
+    for detection in detections:
+        box = [float(value) * scale for value in detection["xyxy"]]
+        if len(box) != 4 or not 0 <= box[0] < box[2] <= width + .5 or not 0 <= box[1] < box[3] <= height + .5:
+            raise ValueError("Cannot render an invalid detection box")
+        color = palette[detection["class_id"]] if palette is not None else BY_ID[detection["class_id"]].color
+        drawing.rectangle(box, fill=(*color, 32))
+        boxes.append((box, color))
     mask_pixels = 0
     if crack_mask is not None:
         mask = np.asarray(crack_mask)
@@ -66,21 +95,24 @@ def render_result_card(image, detections, category=None, model="", confidence=.1
     drawing = ImageDraw.Draw(overlay)
     label_font = _font(max(22, min(44, width // 48)))
     stroke = max(4, round(min(width, height) / 200))
-    for index, detection in enumerate(detections, 1):
-        box = [float(value) * scale for value in detection["xyxy"]]
-        if len(box) != 4 or not 0 <= box[0] < box[2] <= width + .1 or not 0 <= box[1] < box[3] <= height + .1:
-            raise ValueError("Cannot render an invalid detection box")
-        color = palette[detection["class_id"]] if palette is not None else BY_ID[detection["class_id"]].color
-        drawing.rectangle(box, fill=(*color, 32), outline=(*color, 255), width=stroke)
+    for box, color in boxes:
+        drawing.rectangle(box, outline=(*color, 255), width=stroke)
+    # Finish all boxes and mask layers before drawing labels, so intersecting
+    # proposals cannot erase the background or text of an earlier label.
+    occupied, captions = [], []
+    for index, (detection, (box, color)) in enumerate(zip(detections, boxes), 1):
         chinese = detection.get("chinese", detection["label"])
         method = "·分割" if detection.get("proposal_source") == "upstream_crack_segmentation" else ""
         text = f"{index}. {chinese}{method} {detection['confidence']:.2f}"
         bounds = drawing.textbbox((0, 0), text, font=label_font)
         text_width, text_height = bounds[2] - bounds[0], bounds[3] - bounds[1]
-        x = min(max(0., box[0]), max(0, width - text_width - 16))
-        y = max(0., box[1] - text_height - 16)
-        drawing.rectangle((x, y, x + text_width + 16, y + text_height + 12), fill=(*color, 255))
-        drawing.text((x + 8, y + 4 - bounds[1]), text, font=label_font, fill=(15, 23, 42, 255))
+        rectangle = _caption_position(box, (text_width + 16, text_height + 12), photograph.size, occupied)
+        occupied.append(rectangle)
+        captions.append((rectangle, color, text, bounds[1]))
+    for rectangle, color, text, text_top in reversed(captions):
+        x, y = rectangle[:2]
+        drawing.rectangle(rectangle, fill=(*color, 255))
+        drawing.text((x + 8, y + 4 - text_top), text, font=label_font, fill=(15, 23, 42, 255))
     photograph = Image.alpha_composite(photograph.convert("RGBA"), overlay).convert("RGB")
     header_height = max(156, min(240, width // 7))
     canvas = Image.new("RGB", (width, height + header_height), (246, 248, 250))

@@ -1,0 +1,104 @@
+{
+  "selection": "first distinct training filenames per class, no prediction-based selection",
+  "images": [
+    "images/train/dacl10k_v2_train_0125.jpg",
+    "images/train/dacl10k_v2_train_0150.jpg",
+    "images/train/dacl10k_v2_train_0162.jpg",
+    "images/train/dacl10k_v2_train_0169.jpg",
+    "images/train/dacl10k_v2_train_0008.jpg",
+    "images/train/dacl10k_v2_train_0041.jpg",
+    "images/train/dacl10k_v2_train_0064.jpg",
+    "images/train/dacl10k_v2_train_0070.jpg",
+    "images/train/dacl10k_v2_train_0239.jpg",
+    "images/train/dacl10k_v2_train_0291.jpg",
+    "images/train/dacl10k_v2_train_0339.jpg",
+    "images/train/dacl10k_v2_train_0019.jpg",
+    "images/train/dacl10k_v2_train_0078.jpg",
+    "images/train/dacl10k_v2_train_0145.jpg",
+    "images/train/dacl10k_v2_train_0185.jpg",
+    "images/train/dacl10k_v2_train_0196.jpg"
+  ],
+  "box_minor_side_proxy": {
+    "crack": {
+      "384": {
+        "boxes": 357,
+        "median_pixels": 25.000001279999996,
+        "under_4px": 7,
+        "under_8px": 43
+      },
+      "640": {
+        "boxes": 357,
+        "median_pixels": 41.6666688,
+        "under_4px": 0,
+        "under_8px": 11
+      }
+    },
+    "spalling": {
+      "384": {
+        "boxes": 963,
+        "median_pixels": 18.523810559999994,
+        "under_4px": 25,
+        "under_8px": 166
+      },
+      "640": {
+        "boxes": 963,
+        "median_pixels": 30.873017599999987,
+        "under_4px": 3,
+        "under_8px": 48
+      }
+    },
+    "exposed_rebar": {
+      "384": {
+        "boxes": 208,
+        "median_pixels": 9.584707199999995,
+        "under_4px": 27,
+        "under_8px": 86
+      },
+      "640": {
+        "boxes": 208,
+        "median_pixels": 15.97451199999999,
+        "under_4px": 13,
+        "under_8px": 39
+      }
+    },
+    "rust": {
+      "384": {
+        "boxes": 1219,
+        "median_pixels": 11.718748799999975,
+        "under_4px": 137,
+        "under_8px": 424
+      },
+      "640": {
+        "boxes": 1219,
+        "median_pixels": 19.531247999999962,
+        "under_4px": 30,
+        "under_8px": 205
+      }
+    },
+    "rockpocket": {
+      "384": {
+        "boxes": 76,
+        "median_pixels": 32.25524255999999,
+        "under_4px": 0,
+        "under_8px": 1
+      },
+      "640": {
+        "boxes": 76,
+        "median_pixels": 53.75873759999999,
+        "under_4px": 0,
+        "under_8px": 0
+      }
+    }
+  },
+  "scope": "box-size proxy does not measure the actual thickness of a crack; contact sheet shows source ground truth only",
+  "reviewed_images": 16,
+  "review_scope": "contact-sheet visual screen, not manual certification of all source annotations",
+  "coordinate_review": "No obvious systematic translation or rotation was observed in these sampled boxes. Fine class boundaries and small regions still require expert review.",
+  "observations": [
+    "Several exposed-rebar and rust boxes are very small at 384 input.",
+    "Some long-crack boxes contain substantial background because they were derived from semantic regions.",
+    "Paint or chalk markings are visible in several photos; shortcut learning has not been established by this screen."
+  ],
+  "labels_modified": false,
+  "dataset_manifest_sha256": "baaf5702c63e6576c811730fc338f3d24e72675fe34f60ad3d6eadc3dd4c6b07"
+}

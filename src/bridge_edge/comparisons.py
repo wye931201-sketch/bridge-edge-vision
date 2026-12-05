@@ -64,8 +64,8 @@ def _gallery(destination, items, confidence, model, classes, tile_size, descript
         shutil.copyfile(web / filename, destination / filename)
 
 
-def export_comparisons(source=None, output=None, weights=None, device="cpu", confidence=0.15, limit=0, classes=None, tile_size=0, profile=None, crack_mode="auto"):
-    if limit < 0 or not 0 <= confidence <= 1 or tile_size < 0:
+def export_comparisons(source=None, output=None, weights=None, device="cpu", confidence=None, limit=0, classes=None, tile_size=0, profile=None, crack_mode="auto"):
+    if limit < 0 or (confidence is not None and not 0 <= confidence <= 1) or tile_size < 0:
         raise ValueError("Use a nonnegative limit and a confidence threshold between zero and one")
     classes = list(classes or [])
     if set(classes) - set(NAMES.values()):
@@ -83,6 +83,11 @@ def export_comparisons(source=None, output=None, weights=None, device="cpu", con
             selected = selected.with_suffix(".onnx")
     engine = Detector(selected, device=device)
     inspector = BridgeInspector(engine, profile, crack_mode) if profile else None
+    recommended = inspector.calibrated_confidence if inspector else None
+    if confidence is None:
+        confidence = recommended or .15
+    if recommended and inspector.profile == "legacy" and not tile_size:
+        tile_size = 768
     category = next((item.chinese for item in CLASSES if len(classes) == 1 and item.name == classes[0]), None)
     destination.parent.mkdir(parents=True, exist_ok=True)
     items = []

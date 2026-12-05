@@ -1,0 +1,245 @@
+{
+  "created_utc": "2026-12-05T04:03:08.272139+00:00",
+  "dataset_manifest_sha256": "baaf5702c63e6576c811730fc338f3d24e72675fe34f60ad3d6eadc3dd4c6b07",
+  "confidence": 0.15,
+  "images_per_model": 12,
+  "models": [
+    {
+      "variant": "yolov8n",
+      "passed": true,
+      "image_size": 640,
+      "pytorch_weights_sha256": "59f625586e6130f5c5c7d84f3d1aa7e7478d839da75e0dcc8878365751eb86a1",
+      "onnx_weights_sha256": "11c8db761f0a8efc8d09bbbe9df8cfd6ef04582093c1bf951984c5328ad36a29",
+      "matched_boxes": 35,
+      "rows": [
+        {
+          "image": "dacl10k_v2_validation_0003.jpg",
+          "passed": true,
+          "pytorch_detections": 2,
+          "onnx_detections": 2,
+          "matched": 2,
+          "min_iou_required": 0.97,
+          "max_score_gap_allowed": 0.01
+        },
+        {
+          "image": "dacl10k_v2_validation_0009.jpg",
+          "passed": true,
+          "pytorch_detections": 1,
+          "onnx_detections": 1,
+          "matched": 1,
+          "min_iou_required": 0.97,
+          "max_score_gap_allowed": 0.01
+        },
+        {
+          "image": "dacl10k_v2_validation_0013.jpg",
+          "passed": true,
+          "pytorch_detections": 2,
+          "onnx_detections": 2,
+          "matched": 2,
+          "min_iou_required": 0.97,
+          "max_score_gap_allowed": 0.01
+        },
+        {
+          "image": "dacl10k_v2_validation_0022.jpg",
+          "passed": true,
+          "pytorch_detections": 2,
+          "onnx_detections": 2,
+          "matched": 2,
+          "min_iou_required": 0.97,
+          "max_score_gap_allowed": 0.01
+        },
+        {
+          "image": "dacl10k_v2_validation_0024.jpg",
+          "passed": true,
+          "pytorch_detections": 1,
+          "onnx_detections": 1,
+          "matched": 1,
+          "min_iou_required": 0.97,
+          "max_score_gap_allowed": 0.01
+        },
+        {
+          "image": "dacl10k_v2_validation_0025.jpg",
+          "passed": true,
+          "pytorch_detections": 3,
+          "onnx_detections": 3,
+          "matched": 3,
+          "min_iou_required": 0.97,
+          "max_score_gap_allowed": 0.01
+        },
+        {
+          "image": "dacl10k_v2_validation_0034.jpg",
+          "passed": true,
+          "pytorch_detections": 6,
+          "onnx_detections": 6,
+          "matched": 6,
+          "min_iou_required": 0.97,
+          "max_score_gap_allowed": 0.01
+        },
+        {
+          "image": "dacl10k_v2_validation_0038.jpg",
+          "passed": true,
+          "pytorch_detections": 2,
+          "onnx_detections": 2,
+          "matched": 2,
+          "min_iou_required": 0.97,
+          "max_score_gap_allowed": 0.01
+        },
+        {
+          "image": "dacl10k_v2_validation_0045.jpg",
+          "passed": true,
+          "pytorch_detections": 0,
+          "onnx_detections": 0,
+          "matched": 0,
+          "min_iou_required": 0.97,
+          "max_score_gap_allowed": 0.01
+        },
+        {
+          "image": "dacl10k_v2_validation_0047.jpg",
+          "passed": true,
+          "pytorch_detections": 7,
+          "onnx_detections": 7,
+          "matched": 7,
+          "min_iou_required": 0.97,
+          "max_score_gap_allowed": 0.01
+        },
+        {
+          "image": "dacl10k_v2_validation_0056.jpg",
+          "passed": true,
+          "pytorch_detections": 6,
+          "onnx_detections": 6,
+          "matched": 6,
+          "min_iou_required": 0.97,
+          "max_score_gap_allowed": 0.01
+        },
+        {
+          "image": "dacl10k_v2_validation_0063.jpg",
+          "passed": true,
+          "pytorch_detections": 3,
+          "onnx_detections": 3,
+          "matched": 3,
+          "min_iou_required": 0.97,
+          "max_score_gap_allowed": 0.01
+        }
+      ]
+    },
+    {
+      "variant": "repvit-amsf",
+      "passed": true,
+      "image_size": 640,
+      "pytorch_weights_sha256": "cd1a5ec939ade5ddfa592414f611209637ba306be4997aeb7f6f2f97d25e72c4",
+      "onnx_weights_sha256": "6a855f91d114992cee43cf20b43be1618d70ba99ebd424db8068cf2438282748",
+      "matched_boxes": 25,
+      "rows": [
+        {
+          "image": "dacl10k_v2_validation_0003.jpg",
+          "passed": true,
+          "pytorch_detections": 0,
+          "onnx_detections": 0,
+          "matched": 0,
+          "min_iou_required": 0.97,
+          "max_score_gap_allowed": 0.01
+        },
+        {
+          "image": "dacl10k_v2_validation_0009.jpg",
+          "passed": true,
+          "pytorch_detections": 1,
+          "onnx_detections": 1,
+          "matched": 1,
+          "min_iou_required": 0.97,
+          "max_score_gap_allowed": 0.01
+        },
+        {
+          "image": "dacl10k_v2_validation_0013.jpg",
+          "passed": true,
+          "pytorch_detections": 1,
+          "onnx_detections": 1,
+          "matched": 1,
+          "min_iou_required": 0.97,
+          "max_score_gap_allowed": 0.01
+        },
+        {
+          "image": "dacl10k_v2_validation_0022.jpg",
+          "passed": true,
+          "pytorch_detections": 2,
+          "onnx_detections": 2,
+          "matched": 2,
+          "min_iou_required": 0.97,
+          "max_score_gap_allowed": 0.01
+        },
+        {
+          "image": "dacl10k_v2_validation_0024.jpg",
+          "passed": true,
+          "pytorch_detections": 1,
+          "onnx_detections": 1,
+          "matched": 1,
+          "min_iou_required": 0.97,
+          "max_score_gap_allowed": 0.01
+        },
+        {
+          "image": "dacl10k_v2_validation_0025.jpg",
+          "passed": true,
+          "pytorch_detections": 1,
+          "onnx_detections": 1,
+          "matched": 1,
+          "min_iou_required": 0.97,
+          "max_score_gap_allowed": 0.01
+        },
+        {
+          "image": "dacl10k_v2_validation_0034.jpg",
+          "passed": true,
+          "pytorch_detections": 2,
+          "onnx_detections": 2,
+          "matched": 2,
+          "min_iou_required": 0.97,
+          "max_score_gap_allowed": 0.01
+        },
+        {
+          "image": "dacl10k_v2_validation_0038.jpg",
+          "passed": true,
+          "pytorch_detections": 3,
+          "onnx_detections": 3,
+          "matched": 3,
+          "min_iou_required": 0.97,
+          "max_score_gap_allowed": 0.01
+        },
+        {
+          "image": "dacl10k_v2_validation_0045.jpg",
+          "passed": true,
+          "pytorch_detections": 0,
+          "onnx_detections": 0,
+          "matched": 0,
+          "min_iou_required": 0.97,
+          "max_score_gap_allowed": 0.01
+        },
+        {
+          "image": "dacl10k_v2_validation_0047.jpg",
+          "passed": true,
+          "pytorch_detections": 9,
+          "onnx_detections": 9,
+          "matched": 9,
+          "min_iou_required": 0.97,
+          "max_score_gap_allowed": 0.01
+        },
+        {
+          "image": "dacl10k_v2_validation_0056.jpg",
+          "passed": true,
+          "pytorch_detections": 1,
+          "onnx_detections": 1,
+          "matched": 1,
+          "min_iou_required": 0.97,
+          "max_score_gap_allowed": 0.01
+        },
+        {
+          "image": "dacl10k_v2_validation_0063.jpg",
+          "passed": true,
+          "pytorch_detections": 4,
+          "onnx_detections": 4,
+          "matched": 4,
+          "min_iou_required": 0.97,
+          "max_score_gap_allowed": 0.01
+        }
+      ]
+    }
+  ],
+  "passed": true
+}

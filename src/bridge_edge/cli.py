@@ -37,18 +37,20 @@ def _parser():
     comparisons.add_argument("--output", help="输出目录；默认是数据目录下的“对比”")
     comparisons.add_argument("--weights")
     comparisons.add_argument("--device", default="cpu")
-    comparisons.add_argument("--confidence", type=float, default=0.15)
+    comparisons.add_argument("--confidence", type=float, help="留空采用匹配的验证阈值")
     comparisons.add_argument("--limit", type=int, default=0, help="0 表示全部，正数表示按文件名取前 N 张")
     comparisons.add_argument("--classes", nargs="+", choices=["crack", "spalling", "exposed_rebar", "rust", "rockpocket"], help="按来源标注筛选固定验证集照片")
     comparisons.add_argument("--tile-size", type=int, default=0, help="高分辨率切片尺寸，例如 768；0 表示不切片")
-    comparisons.add_argument("--profile", choices=["auto", "legacy", "detail", "detail-contrast"], default="auto", help="使用经过验证的方案；legacy 使用 --tile-size")
+    comparisons.add_argument("--profile", choices=["auto", "global", "legacy", "compact", "detail", "detail-contrast"], default="auto", help="使用经过验证的方案；legacy 使用 --tile-size")
     comparisons.add_argument("--crack-mode", choices=["auto", "off"], default="auto")
     gallery = commands.add_parser("gallery", help="导出裂缝、剥落、锈蚀、划痕四组真实照片对比")
     gallery.add_argument("--output")
     gallery.add_argument("--per-category", type=int, default=24)
-    gallery.add_argument("--confidence", type=float, default=.15)
+    gallery.add_argument("--confidence", type=float, help="留空采用匹配的验证阈值；划痕默认 0.15")
     gallery.add_argument("--tile-size", type=int, default=768)
-    gallery.add_argument("--profile", choices=["auto", "legacy", "detail", "detail-contrast"], default="auto")
+    gallery.add_argument("--profile", choices=["auto", "global", "legacy", "compact", "detail", "detail-contrast"], default="auto")
+    gallery.add_argument("--weights", help="显式选择桥梁模型")
+    gallery.add_argument("--report-tag", help="保存独立的图库报告")
     gallery.add_argument("--crack-mode", choices=["auto", "off"], default="auto", help="仅自动启用通过本地验证的裂缝辅助模型")
     for name in ("predict", "video"):
         item = commands.add_parser(name, help="图片 / 文件夹检测" if name == "predict" else "视频 / 摄像头帧采样检测")
@@ -57,7 +59,7 @@ def _parser():
         item.add_argument("--device", default="auto")
         item.add_argument("--confidence", type=float, default=0.25)
         if name == "predict":
-            item.add_argument("--imgsz", type=int, default=384)
+            item.add_argument("--imgsz", type=int, help="默认沿用训练记录或 ONNX 图中的尺寸")
             item.add_argument("--tile-size", type=int, default=0)
         else:
             item.add_argument("--every", type=int, default=5)
@@ -128,7 +130,8 @@ def main(argv=None):
             return 0
         elif args.command == "gallery":
             from .damage_gallery import export_damage_gallery
-            result = export_damage_gallery(args.output, args.per_category, args.confidence, args.tile_size, args.profile, args.crack_mode)
+            result = export_damage_gallery(args.output, args.per_category, args.confidence, args.tile_size, args.profile,
+                                           args.crack_mode, weights=args.weights, report_tag=args.report_tag)
             print(f"已生成 {result['pairs']} 组四类受损照片对比：{result['output']}\n双击“打开对比.html”可查看。")
             return 0
         elif args.command == "video":

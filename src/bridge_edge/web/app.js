@@ -1,6 +1,6 @@
 "use strict";
 const $ = (id) => document.getElementById(id);
-let selectedFile = null, previewUrl = null, busy = false, modelReady = false, classes = [];
+let selectedFile = null, previewUrl = null, busy = false, modelReady = false, classes = [], models = [];
 function error(message) { $("error").textContent = message; $("error").classList.toggle("hidden", !message); }
 function syncButton() { $("detect").disabled = busy || !selectedFile || !modelReady; }
 function chooseFile(file) {
@@ -28,6 +28,15 @@ for (const eventName of ["dragenter", "dragover"]) $("dropzone").addEventListene
 for (const eventName of ["dragleave", "drop"]) $("dropzone").addEventListener(eventName, (event) => { event.preventDefault(); $("dropzone").classList.remove("dragover"); });
 $("dropzone").addEventListener("drop", (event) => chooseFile(event.dataTransfer.files[0]));
 $("confidence").addEventListener("input", () => { $("confidence-value").textContent = Number($("confidence").value).toFixed(2); });
+function syncEnhancement() {
+  $("tile").disabled = $("enhance").checked;
+  if ($("enhance").checked) $("tile").checked = false;
+  const entry = models.find((item) => item.id === $("model").value);
+  const threshold = $("enhance").checked ? entry?.recommended_confidence ?? .25 : .25;
+  $("confidence").value = threshold;
+  $("confidence-value").textContent = threshold.toFixed(2);
+}
+$("enhance").addEventListener("change", syncEnhancement); syncEnhancement();
 
 async function jsonRequest(url, options) {
   const response = await fetch(url, options);
@@ -58,7 +67,8 @@ $("detect").addEventListener("click", async () => {
   if (!selectedFile || busy) return;
   busy = true; syncButton(); error(""); $("detect").firstElementChild.textContent = "正在本机处理…"; $("detect").classList.add("busy");
   try {
-    const query = new URLSearchParams({filename: selectedFile.name, model: $("model").value, confidence: $("confidence").value, tile: $("tile").checked});
+    const query = new URLSearchParams({filename: selectedFile.name, model: $("model").value, confidence: $("confidence").value,
+                                     tile: $("tile").checked, enhance: $("enhance").checked});
     const result = await jsonRequest(`/api/predict?${query}`, {method: "POST", headers: {"Content-Type": selectedFile.type}, body: selectedFile});
     showResult(result); await loadHistory();
   } catch (failure) { error(failure.message); }
@@ -83,11 +93,21 @@ async function loadHistory() {
 }
 $("refresh-history").addEventListener("click", () => loadHistory().catch((failure) => error(failure.message)));
 async function start() {
-  const data = await jsonRequest("/api/health"); classes = data.classes;
+  const data = await jsonRequest("/api/health"); classes = data.classes; models = data.models;
   $("connection").textContent = data.hardware.cuda_available ? `${data.hardware.device} · 本地就绪` : "CPU · 本地引擎";
   $("model").replaceChildren();
-  for (const entry of data.models) { const option = document.createElement("option"); option.value = entry.id; option.textContent = `${entry.variant || "detector"} · ${entry.scope === "pilot" ? "预实验" : entry.scope || "本地模型"}`; $("model").append(option); }
+  for (const entry of data.models) {
+    const option = document.createElement("option"); option.value = entry.id;
+    option.textContent = entry.display_name || `${entry.variant || "detector"} · ${entry.scope || "本地模型"}`;
+    $("model").append(option);
+  }
   if (data.default_model) $("model").value = data.default_model;
+  function modelNote() {
+    const entry = data.models.find((item) => item.id === $("model").value);
+    if (entry) $("model-note").textContent = `输入 ${entry.image_size || 384} px · ${entry.id}`;
+  }
+  $("model").addEventListener("change", () => { modelNote(); syncEnhancement(); });
+  modelNote(); syncEnhancement();
   modelReady = data.models.length > 0;
   if (!modelReady) { const option = document.createElement("option"); option.textContent = "尚无训练权重"; $("model").append(option); $("model-note").textContent = "请先完成数据准备和一次本地训练。"; }
   syncButton();

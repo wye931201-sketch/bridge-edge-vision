@@ -58,6 +58,14 @@ def rates(tp, fp, fn):
             "f1": 2 * tp / (2 * tp + fp + fn) if 2 * tp + fp + fn else 0.}
 
 
+def detections_at_threshold(records, confidence):
+    """Filter retained boxes by score without changing matching or labels."""
+    if not 0 <= confidence <= 1:
+        raise ValueError("Confidence must be between zero and one")
+    return [{**row, "detections": [box for box in row["detections"] if box["confidence"] >= confidence]}
+            for row in records]
+
+
 def summarize_detection_records(records, min_iou=.5):
     counts = defaultdict(lambda: [0, 0, 0])
     images_without_candidates = 0

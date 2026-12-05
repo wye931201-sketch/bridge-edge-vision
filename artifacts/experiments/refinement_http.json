@@ -1,0 +1,22 @@
+{
+  "created_utc": "2026-12-05T04:08:46.519368+00:00",
+  "passed": true,
+  "model": "refine50-s2026-20261117-yolov8n.onnx",
+  "gallery_loaded": true,
+  "source_sha256": "6099fb928cd2c81c1f4ec1fe7941d85270474e1640b5806e3458d881bc0466b7",
+  "tested_uploads": [
+    {
+      "threshold": 0.1,
+      "candidate_count": 4,
+      "profile": "global",
+      "saved_card_loaded": true
+    },
+    {
+      "threshold": 1.0,
+      "candidate_count": 0,
+      "profile": "standard",
+      "saved_card_loaded": true
+    }
+  ],
+  "invalid_image_rejected": true
+}
