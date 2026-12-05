@@ -30,6 +30,11 @@ def validate_recipe(recipe):
         raise ValueError("Use a stride-aligned image size and a finite, positive learning rate")
     if recipe.get("workers", 0) not in range(5) or recipe.get("cache", False) not in (False, "ram"):
         raise ValueError("Use zero to four workers and an explicit image cache policy")
+    if recipe.get("parent_stage", "pilot") not in {"pilot", "refinement"}:
+        raise ValueError("Choose a recorded pilot or refinement parent")
+    close_mosaic = recipe.get("close_mosaic", min(10, recipe["epochs"]))
+    if type(close_mosaic) is not int or not 0 <= close_mosaic <= recipe["epochs"]:
+        raise ValueError("close_mosaic must be a count within the training budget")
     return deepcopy(recipe)
 
 
@@ -52,18 +57,27 @@ def training_losses(values):
     return [scalar(value) for value in values]
 
 
-def verified_parent(variant):
+def verified_parent(variant, stage="pilot"):
     pilot = read_json(ROOT / "artifacts/experiments/pilot_results.json")
-    parent = next(item for item in pilot["experiments"] if item["architecture"] == variant)
+    manifest = location("prepared") / "pilot/manifest.json"
+    dataset_hash = sha256(manifest)
+    if dataset_hash != pilot["dataset"]["manifest_sha256"]:
+        raise ValueError("This continuation must use the frozen pilot data split")
+    evidence = pilot
+    if stage == "refinement":
+        evidence = read_json(ROOT / "artifacts/experiments/refinement_results.json")
+        if evidence.get("passed") is not True or evidence["dataset_manifest_sha256"] != dataset_hash:
+            raise ValueError("The refinement evidence must match this data split")
+    parent = next(item for item in evidence["experiments"] if item["architecture"] == variant)
+    if stage == "refinement" and (parent["status"] != "passed"
+                                  or parent["execution"]["completed_epochs"] != parent["configuration"]["epochs"]):
+        raise ValueError("Use a completed refinement checkpoint")
     filename = parent["weights"]["filename"]
     if Path(filename).name != filename or not filename.endswith(".pt"):
         raise ValueError("The recorded parent must be a local checkpoint filename")
     path = location("models") / filename
     if sha256(path) != parent["weights"]["sha256"]:
         raise ValueError("The frozen parent checkpoint changed")
-    manifest = location("prepared") / "pilot/manifest.json"
-    if sha256(manifest) != pilot["dataset"]["manifest_sha256"]:
-        raise ValueError("This continuation must use the frozen pilot data split")
     return path, parent, manifest
 
 
@@ -74,7 +88,7 @@ def _verify_resume(checkpoint, history, recipe, root):
     if not 0 < epoch < recipe["epochs"] or history != list(range(1, epoch + 1)):
         raise ValueError("The last checkpoint and epoch history must agree")
     saved = checkpoint["train_args"]
-    for key in ("epochs", "imgsz", "batch", "seed", "lr0", "optimizer", "workers", "cache", "mosaic", "lrf"):
+    for key in ("epochs", "imgsz", "batch", "seed", "lr0", "optimizer", "workers", "cache", "mosaic", "lrf", "close_mosaic"):
         if key in recipe and saved.get(key) != recipe[key]:
             raise ValueError("Checkpoint recipe differs for " + key)
     if Path(saved["data"]).resolve() != (root / "dataset.yaml").resolve() or saved["amp"] or not saved["cos_lr"]:
@@ -83,7 +97,7 @@ def _verify_resume(checkpoint, history, recipe, root):
 
 
 def continue_training(recipe, run_name, device="cpu", resume=False):
-    """Fine-tune from the recorded pilot checkpoint with a new optimizer schedule."""
+    """Fine-tune from a recorded checkpoint with a new optimizer schedule."""
     recipe = validate_recipe(recipe)
     if not run_name or any(c not in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_" for c in run_name):
         raise ValueError("Use a simple, unique run name")
@@ -92,7 +106,8 @@ def continue_training(recipe, run_name, device="cpu", resume=False):
     path = location("reports") / (run_name + ".json")
     if published.exists() or (run_dir.exists() and not resume):
         raise FileExistsError("Preserve existing experiments by choosing a new run name")
-    parent_path, parent_record, manifest = verified_parent(recipe["variant"])
+    parent_stage = recipe.get("parent_stage", "pilot")
+    parent_path, parent_record, manifest = verified_parent(recipe["variant"], parent_stage)
     # Validate the actual prepared bytes, not just the path of a previous audit.
     root = manifest.parent
     for item in read_json(manifest)["records"]:
@@ -130,7 +145,7 @@ def continue_training(recipe, run_name, device="cpu", resume=False):
         "dataset_manifest_sha256": manifest_hash, "configuration": recipe,
         "code_revision": revision(ROOT), "refinement_source_sha256": sha256(Path(__file__)),
         "parent": parent, "execution": observed,
-        "continuation": "new optimizer and schedule from pilot best weights; not an optimizer-state resume",
+        "continuation": f"new optimizer and schedule from {parent_stage} best weights",
         "hardware": {"torch": torch.__version__, "cuda": torch.version.cuda, "device": device,
                      "gpu": torch.cuda.get_device_name(0) if device != "cpu" else None,
                      "cudnn_enabled": torch.backends.cudnn.enabled, "tf32": False, "amp": False,
@@ -220,7 +235,7 @@ def continue_training(recipe, run_name, device="cpu", resume=False):
             lrf=recipe.get("lrf", .05), momentum=.9, weight_decay=.0005,
             warmup_epochs=1., warmup_bias_lr=0., cos_lr=True, patience=0,
             amp=False, plots=False, cache=recipe.get("cache", False), val=True, save=True,
-            mosaic=recipe.get("mosaic", .25), close_mosaic=min(10, recipe["epochs"]),
+            mosaic=recipe.get("mosaic", .25), close_mosaic=recipe.get("close_mosaic", min(10, recipe["epochs"])),
             mixup=0., degrees=0., flipud=0., fliplr=.5, scale=.3,
             project=str(location("runs")), name=run_name, exist_ok=False,
         )

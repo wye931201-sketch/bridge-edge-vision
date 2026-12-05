@@ -1,0 +1,505 @@
+{
+  "created_utc": "2026-12-05T12:47:27.878214+00:00",
+  "passed": true,
+  "weights_sha256": "e54b9a03da578b5d80e0f18516593b5f306c6e7e55a8e229587d1e5829af7bd2",
+  "weights": "continue16-s2026-20261205-yolov8n.onnx",
+  "image_size": 640,
+  "dataset_manifest_sha256": "baaf5702c63e6576c811730fc338f3d24e72675fe34f60ad3d6eadc3dd4c6b07",
+  "confidence": 0.15,
+  "profiles": [
+    {
+      "images": 160,
+      "images_without_candidates": 15,
+      "iou_threshold": 0.5,
+      "micro": {
+        "true_positives": 185,
+        "false_positives": 710,
+        "false_negatives": 538,
+        "precision": 0.20670391061452514,
+        "recall": 0.25587828492392806,
+        "f1": 0.22867737948084055
+      },
+      "per_class": {
+        "crack": {
+          "true_positives": 9,
+          "false_positives": 125,
+          "false_negatives": 69,
+          "precision": 0.06716417910447761,
+          "recall": 0.11538461538461539,
+          "f1": 0.08490566037735849
+        },
+        "spalling": {
+          "true_positives": 48,
+          "false_positives": 237,
+          "false_negatives": 228,
+          "precision": 0.16842105263157894,
+          "recall": 0.17391304347826086,
+          "f1": 0.1711229946524064
+        },
+        "exposed_rebar": {
+          "true_positives": 12,
+          "false_positives": 33,
+          "false_negatives": 33,
+          "precision": 0.26666666666666666,
+          "recall": 0.26666666666666666,
+          "f1": 0.26666666666666666
+        },
+        "rust": {
+          "true_positives": 116,
+          "false_positives": 312,
+          "false_negatives": 192,
+          "precision": 0.27102803738317754,
+          "recall": 0.37662337662337664,
+          "f1": 0.31521739130434784
+        },
+        "rockpocket": {
+          "true_positives": 0,
+          "false_positives": 3,
+          "false_negatives": 16,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      },
+      "scope": "fixed-threshold validation precision/recall/F1, not mAP or an independent test score",
+      "profile": "global",
+      "confidence": 0.05,
+      "latency_ms_p50": 36.8515,
+      "mean_inference_passes": 1.0
+    },
+    {
+      "images": 160,
+      "images_without_candidates": 29,
+      "iou_threshold": 0.5,
+      "micro": {
+        "true_positives": 160,
+        "false_positives": 445,
+        "false_negatives": 563,
+        "precision": 0.2644628099173554,
+        "recall": 0.22130013831258644,
+        "f1": 0.24096385542168675
+      },
+      "per_class": {
+        "crack": {
+          "true_positives": 8,
+          "false_positives": 74,
+          "false_negatives": 70,
+          "precision": 0.0975609756097561,
+          "recall": 0.10256410256410256,
+          "f1": 0.1
+        },
+        "spalling": {
+          "true_positives": 34,
+          "false_positives": 144,
+          "false_negatives": 242,
+          "precision": 0.19101123595505617,
+          "recall": 0.12318840579710146,
+          "f1": 0.14977973568281938
+        },
+        "exposed_rebar": {
+          "true_positives": 12,
+          "false_positives": 19,
+          "false_negatives": 33,
+          "precision": 0.3870967741935484,
+          "recall": 0.26666666666666666,
+          "f1": 0.3157894736842105
+        },
+        "rust": {
+          "true_positives": 106,
+          "false_positives": 205,
+          "false_negatives": 202,
+          "precision": 0.3408360128617363,
+          "recall": 0.34415584415584416,
+          "f1": 0.34248788368336025
+        },
+        "rockpocket": {
+          "true_positives": 0,
+          "false_positives": 3,
+          "false_negatives": 16,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      },
+      "scope": "fixed-threshold validation precision/recall/F1, not mAP or an independent test score",
+      "profile": "global",
+      "confidence": 0.08,
+      "latency_ms_p50": 36.8515,
+      "mean_inference_passes": 1.0
+    },
+    {
+      "images": 160,
+      "images_without_candidates": 37,
+      "iou_threshold": 0.5,
+      "micro": {
+        "true_positives": 144,
+        "false_positives": 344,
+        "false_negatives": 579,
+        "precision": 0.29508196721311475,
+        "recall": 0.1991701244813278,
+        "f1": 0.23781998348472336
+      },
+      "per_class": {
+        "crack": {
+          "true_positives": 8,
+          "false_positives": 62,
+          "false_negatives": 70,
+          "precision": 0.11428571428571428,
+          "recall": 0.10256410256410256,
+          "f1": 0.10810810810810811
+        },
+        "spalling": {
+          "true_positives": 29,
+          "false_positives": 104,
+          "false_negatives": 247,
+          "precision": 0.21804511278195488,
+          "recall": 0.10507246376811594,
+          "f1": 0.14180929095354522
+        },
+        "exposed_rebar": {
+          "true_positives": 11,
+          "false_positives": 13,
+          "false_negatives": 34,
+          "precision": 0.4583333333333333,
+          "recall": 0.24444444444444444,
+          "f1": 0.3188405797101449
+        },
+        "rust": {
+          "true_positives": 96,
+          "false_positives": 162,
+          "false_negatives": 212,
+          "precision": 0.37209302325581395,
+          "recall": 0.3116883116883117,
+          "f1": 0.3392226148409894
+        },
+        "rockpocket": {
+          "true_positives": 0,
+          "false_positives": 3,
+          "false_negatives": 16,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      },
+      "scope": "fixed-threshold validation precision/recall/F1, not mAP or an independent test score",
+      "profile": "global",
+      "confidence": 0.1,
+      "latency_ms_p50": 36.8515,
+      "mean_inference_passes": 1.0
+    },
+    {
+      "images": 160,
+      "images_without_candidates": 41,
+      "iou_threshold": 0.5,
+      "micro": {
+        "true_positives": 139,
+        "false_positives": 295,
+        "false_negatives": 584,
+        "precision": 0.32027649769585254,
+        "recall": 0.19225449515905949,
+        "f1": 0.24027657735522903
+      },
+      "per_class": {
+        "crack": {
+          "true_positives": 8,
+          "false_positives": 51,
+          "false_negatives": 70,
+          "precision": 0.13559322033898305,
+          "recall": 0.10256410256410256,
+          "f1": 0.11678832116788321
+        },
+        "spalling": {
+          "true_positives": 26,
+          "false_positives": 93,
+          "false_negatives": 250,
+          "precision": 0.2184873949579832,
+          "recall": 0.09420289855072464,
+          "f1": 0.13164556962025317
+        },
+        "exposed_rebar": {
+          "true_positives": 10,
+          "false_positives": 8,
+          "false_negatives": 35,
+          "precision": 0.5555555555555556,
+          "recall": 0.2222222222222222,
+          "f1": 0.31746031746031744
+        },
+        "rust": {
+          "true_positives": 95,
+          "false_positives": 141,
+          "false_negatives": 213,
+          "precision": 0.4025423728813559,
+          "recall": 0.30844155844155846,
+          "f1": 0.3492647058823529
+        },
+        "rockpocket": {
+          "true_positives": 0,
+          "false_positives": 2,
+          "false_negatives": 16,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      },
+      "scope": "fixed-threshold validation precision/recall/F1, not mAP or an independent test score",
+      "profile": "global",
+      "confidence": 0.12,
+      "latency_ms_p50": 36.8515,
+      "mean_inference_passes": 1.0
+    },
+    {
+      "images": 160,
+      "images_without_candidates": 50,
+      "iou_threshold": 0.5,
+      "micro": {
+        "true_positives": 129,
+        "false_positives": 217,
+        "false_negatives": 594,
+        "precision": 0.37283236994219654,
+        "recall": 0.17842323651452283,
+        "f1": 0.24134705332086062
+      },
+      "per_class": {
+        "crack": {
+          "true_positives": 7,
+          "false_positives": 42,
+          "false_negatives": 71,
+          "precision": 0.14285714285714285,
+          "recall": 0.08974358974358974,
+          "f1": 0.11023622047244094
+        },
+        "spalling": {
+          "true_positives": 24,
+          "false_positives": 61,
+          "false_negatives": 252,
+          "precision": 0.2823529411764706,
+          "recall": 0.08695652173913043,
+          "f1": 0.1329639889196676
+        },
+        "exposed_rebar": {
+          "true_positives": 9,
+          "false_positives": 2,
+          "false_negatives": 36,
+          "precision": 0.8181818181818182,
+          "recall": 0.2,
+          "f1": 0.32142857142857145
+        },
+        "rust": {
+          "true_positives": 89,
+          "false_positives": 111,
+          "false_negatives": 219,
+          "precision": 0.445,
+          "recall": 0.288961038961039,
+          "f1": 0.35039370078740156
+        },
+        "rockpocket": {
+          "true_positives": 0,
+          "false_positives": 1,
+          "false_negatives": 16,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      },
+      "scope": "fixed-threshold validation precision/recall/F1, not mAP or an independent test score",
+      "profile": "global",
+      "confidence": 0.15,
+      "latency_ms_p50": 36.8515,
+      "mean_inference_passes": 1.0
+    },
+    {
+      "images": 160,
+      "images_without_candidates": 61,
+      "iou_threshold": 0.5,
+      "micro": {
+        "true_positives": 111,
+        "false_positives": 149,
+        "false_negatives": 612,
+        "precision": 0.4269230769230769,
+        "recall": 0.15352697095435686,
+        "f1": 0.22583926754832145
+      },
+      "per_class": {
+        "crack": {
+          "true_positives": 5,
+          "false_positives": 32,
+          "false_negatives": 73,
+          "precision": 0.13513513513513514,
+          "recall": 0.0641025641025641,
+          "f1": 0.08695652173913043
+        },
+        "spalling": {
+          "true_positives": 24,
+          "false_positives": 48,
+          "false_negatives": 252,
+          "precision": 0.3333333333333333,
+          "recall": 0.08695652173913043,
+          "f1": 0.13793103448275862
+        },
+        "exposed_rebar": {
+          "true_positives": 7,
+          "false_positives": 1,
+          "false_negatives": 38,
+          "precision": 0.875,
+          "recall": 0.15555555555555556,
+          "f1": 0.2641509433962264
+        },
+        "rust": {
+          "true_positives": 75,
+          "false_positives": 67,
+          "false_negatives": 233,
+          "precision": 0.528169014084507,
+          "recall": 0.2435064935064935,
+          "f1": 0.3333333333333333
+        },
+        "rockpocket": {
+          "true_positives": 0,
+          "false_positives": 1,
+          "false_negatives": 16,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      },
+      "scope": "fixed-threshold validation precision/recall/F1, not mAP or an independent test score",
+      "profile": "global",
+      "confidence": 0.2,
+      "latency_ms_p50": 36.8515,
+      "mean_inference_passes": 1.0
+    },
+    {
+      "images": 160,
+      "images_without_candidates": 76,
+      "iou_threshold": 0.5,
+      "micro": {
+        "true_positives": 98,
+        "false_positives": 111,
+        "false_negatives": 625,
+        "precision": 0.4688995215311005,
+        "recall": 0.1355463347164592,
+        "f1": 0.21030042918454936
+      },
+      "per_class": {
+        "crack": {
+          "true_positives": 4,
+          "false_positives": 23,
+          "false_negatives": 74,
+          "precision": 0.14814814814814814,
+          "recall": 0.05128205128205128,
+          "f1": 0.0761904761904762
+        },
+        "spalling": {
+          "true_positives": 23,
+          "false_positives": 40,
+          "false_negatives": 253,
+          "precision": 0.36507936507936506,
+          "recall": 0.08333333333333333,
+          "f1": 0.13569321533923304
+        },
+        "exposed_rebar": {
+          "true_positives": 4,
+          "false_positives": 0,
+          "false_negatives": 41,
+          "precision": 1.0,
+          "recall": 0.08888888888888889,
+          "f1": 0.16326530612244897
+        },
+        "rust": {
+          "true_positives": 67,
+          "false_positives": 48,
+          "false_negatives": 241,
+          "precision": 0.5826086956521739,
+          "recall": 0.21753246753246752,
+          "f1": 0.31678486997635935
+        },
+        "rockpocket": {
+          "true_positives": 0,
+          "false_positives": 0,
+          "false_negatives": 16,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      },
+      "scope": "fixed-threshold validation precision/recall/F1, not mAP or an independent test score",
+      "profile": "global",
+      "confidence": 0.25,
+      "latency_ms_p50": 36.8515,
+      "mean_inference_passes": 1.0
+    },
+    {
+      "images": 160,
+      "images_without_candidates": 85,
+      "iou_threshold": 0.5,
+      "micro": {
+        "true_positives": 78,
+        "false_positives": 70,
+        "false_negatives": 645,
+        "precision": 0.527027027027027,
+        "recall": 0.1078838174273859,
+        "f1": 0.1791044776119403
+      },
+      "per_class": {
+        "crack": {
+          "true_positives": 4,
+          "false_positives": 8,
+          "false_negatives": 74,
+          "precision": 0.3333333333333333,
+          "recall": 0.05128205128205128,
+          "f1": 0.08888888888888889
+        },
+        "spalling": {
+          "true_positives": 18,
+          "false_positives": 29,
+          "false_negatives": 258,
+          "precision": 0.3829787234042553,
+          "recall": 0.06521739130434782,
+          "f1": 0.11145510835913312
+        },
+        "exposed_rebar": {
+          "true_positives": 0,
+          "false_positives": 0,
+          "false_negatives": 45,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "rust": {
+          "true_positives": 56,
+          "false_positives": 33,
+          "false_negatives": 252,
+          "precision": 0.6292134831460674,
+          "recall": 0.18181818181818182,
+          "f1": 0.28211586901763225
+        },
+        "rockpocket": {
+          "true_positives": 0,
+          "false_positives": 0,
+          "false_negatives": 16,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      },
+      "scope": "fixed-threshold validation precision/recall/F1, not mAP or an independent test score",
+      "profile": "global",
+      "confidence": 0.3,
+      "latency_ms_p50": 36.8515,
+      "mean_inference_passes": 1.0
+    }
+  ],
+  "confidence_sweep": [
+    0.05,
+    0.08,
+    0.1,
+    0.12,
+    0.15,
+    0.2,
+    0.25,
+    0.3
+  ],
+  "latency_scope": "measured at the capture threshold during the sweep; excludes decode and saving",
+  "selected_profile": "global",
+  "selection_metric": "micro F1 on the fixed validation subset",
+  "independent_test_evaluated": false
+}

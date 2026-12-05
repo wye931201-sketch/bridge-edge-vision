@@ -5,7 +5,7 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from bridge_edge.refinement import _verify_resume, training_losses, validate_recipe
+from bridge_edge.refinement import _verify_resume, training_losses, validate_recipe, verified_parent
 from bridge_edge.holdout import holdout_candidates, prepare_holdout
 from bridge_edge.utils import sha256, write_json
 
@@ -17,9 +17,33 @@ class RecipeTests(unittest.TestCase):
 
     def test_invalid_training_budget_and_nonfinite_rate_are_rejected(self):
         for change in ({"epochs": 0}, {"imgsz": 641}, {"lr0": float("nan")},
-                       {"lr0": float("inf")}, {"optimizer": "auto"}, {"batch": True}):
+                       {"lr0": float("inf")}, {"optimizer": "auto"}, {"batch": True},
+                       {"parent_stage": "unverified"}, {"close_mosaic": 51}):
             with self.assertRaises(ValueError):
                 validate_recipe({**self.recipe, **change})
+
+    def test_refinement_parent_must_be_completed_and_match_its_bytes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            manifest = write_json(root / "prepared/pilot/manifest.json", {"records": []})
+            weights = root / "models/parent.pt"
+            weights.parent.mkdir()
+            weights.write_bytes(b"known bytes")
+            evidence = root / "artifacts/experiments"
+            write_json(evidence / "pilot_results.json", {"dataset": {"manifest_sha256": sha256(manifest)}})
+            item = {"architecture": "repvit-amsf", "status": "passed", "execution": {"completed_epochs": 4},
+                    "configuration": {"epochs": 5}, "weights": {"filename": weights.name, "sha256": sha256(weights)}}
+            report = {"passed": True, "dataset_manifest_sha256": sha256(manifest), "experiments": [item]}
+            write_json(evidence / "refinement_results.json", report)
+            with patch("bridge_edge.refinement.ROOT", root), patch("bridge_edge.refinement.location", side_effect=lambda key: root / key):
+                with self.assertRaisesRegex(ValueError, "completed refinement"):
+                    verified_parent("repvit-amsf", "refinement")
+                item["execution"]["completed_epochs"] = 5
+                write_json(evidence / "refinement_results.json", report)
+                self.assertEqual(verified_parent("repvit-amsf", "refinement")[0], weights)
+                weights.write_bytes(b"changed bytes")
+                with self.assertRaisesRegex(ValueError, "checkpoint changed"):
+                    verified_parent("repvit-amsf", "refinement")
 
     def test_named_losses_are_serializable_for_newer_training_apis(self):
         self.assertEqual(training_losses({"box_loss": 2, "cls_loss": 3}),

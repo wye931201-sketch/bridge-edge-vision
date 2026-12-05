@@ -1,0 +1,545 @@
+{
+  "created_utc": "2026-12-05T12:39:38.911858+00:00",
+  "status": "passed",
+  "recipe": {
+    "parent_stage": "refinement",
+    "epochs": 16,
+    "imgsz": 640,
+    "batch": 4,
+    "workers": 2,
+    "cache": "ram",
+    "seed": 2026,
+    "optimizer": "SGD",
+    "lr0": 0.0015,
+    "lrf": 0.1,
+    "mosaic": 0.15,
+    "close_mosaic": 5,
+    "cpu_threads": 4,
+    "cudnn_enabled": true,
+    "cuda_launch_blocking": 0
+  },
+  "variants": [
+    "yolov8n",
+    "repvit-amsf"
+  ],
+  "experiments": [
+    {
+      "created_utc": "2026-12-05T12:40:08.557469+00:00",
+      "status": "passed",
+      "run_name": "continue16-s2026-20261205-yolov8n",
+      "architecture": "yolov8n",
+      "dataset_scope": "pilot",
+      "dataset_manifest_sha256": "baaf5702c63e6576c811730fc338f3d24e72675fe34f60ad3d6eadc3dd4c6b07",
+      "configuration": {
+        "parent_stage": "refinement",
+        "epochs": 16,
+        "imgsz": 640,
+        "batch": 4,
+        "workers": 2,
+        "cache": "ram",
+        "seed": 2026,
+        "optimizer": "SGD",
+        "lr0": 0.0015,
+        "lrf": 0.1,
+        "mosaic": 0.15,
+        "close_mosaic": 5,
+        "cpu_threads": 4,
+        "cudnn_enabled": true,
+        "cuda_launch_blocking": 0,
+        "variant": "yolov8n"
+      },
+      "code_revision": "3023b21274d4ce094e609b502d11525aeb5baff7",
+      "refinement_source_sha256": "f9b6d31acf004135d6b21440852d2b1ecd1b59196716c9d911730eb504af4d10",
+      "parent": {
+        "filename": "refine50-s2026-20261117-yolov8n.pt",
+        "sha256": "59f625586e6130f5c5c7d84f3d1aa7e7478d839da75e0dcc8878365751eb86a1",
+        "completed_epochs": 50,
+        "metrics": {
+          "metrics/precision(B)": 0.2917559802069317,
+          "metrics/recall(B)": 0.14426385208993903,
+          "metrics/mAP50(B)": 0.13586317951547694,
+          "metrics/mAP50-95(B)": 0.06563868508426318,
+          "fitness": 0.06563868508426318
+        }
+      },
+      "execution": {
+        "completed_epochs": 16,
+        "batches": 3072,
+        "all_initial_tensors_verified": true
+      },
+      "continuation": "new optimizer and schedule from refinement best weights",
+      "hardware": {
+        "torch": "2.9.1+cu128",
+        "cuda": "12.8",
+        "device": "0",
+        "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+        "cudnn_enabled": true,
+        "tf32": false,
+        "amp": false,
+        "cuda_launch_blocking": "0"
+      },
+      "evaluation_scope": "fixed 160-image source validation subset; no independent test claim",
+      "initial_state_sha256": "28b56fc52d57ddc7335f23d745c6c76ce937d202140ec3dd805f25393d3b7c8e",
+      "elapsed_seconds": 356.43,
+      "last_training_losses": {
+        "box_loss": 1.6466892957687378,
+        "cls_loss": 2.022785186767578,
+        "dfl_loss": 1.4394102096557617
+      },
+      "last_validation": {
+        "metrics/precision(B)": 0.23470760924914041,
+        "metrics/recall(B)": 0.15321934104542803,
+        "metrics/mAP50(B)": 0.13344329653128756,
+        "metrics/mAP50-95(B)": 0.06162051077517207
+      },
+      "finished_at": "2026-12-05T12:46:08.586795+00:00",
+      "metrics": {
+        "aggregate": {
+          "metrics/precision(B)": 0.23470760924914041,
+          "metrics/recall(B)": 0.15321934104542803,
+          "metrics/mAP50(B)": 0.13344329653128756,
+          "metrics/mAP50-95(B)": 0.06162051077517207,
+          "fitness": 0.06162051077517207
+        },
+        "per_class_with_ground_truth": [
+          {
+            "class_id": 0,
+            "precision": 0.11535342180466919,
+            "recall": 0.11538461538461539,
+            "AP50": 0.07512716804871791,
+            "AP50_95": 0.031718423454045325
+          },
+          {
+            "class_id": 1,
+            "precision": 0.21677351722691832,
+            "recall": 0.09782608695652174,
+            "AP50": 0.08679904017617768,
+            "AP50_95": 0.04302802826075558
+          },
+          {
+            "class_id": 2,
+            "precision": 0.5187148559974589,
+            "recall": 0.24444444444444444,
+            "AP50": 0.26713076863168544,
+            "AP50_95": 0.1310648478829478
+          },
+          {
+            "class_id": 3,
+            "precision": 0.3226962512166556,
+            "recall": 0.30844155844155846,
+            "AP50": 0.213066387487317,
+            "AP50_95": 0.08862925406911769
+          },
+          {
+            "class_id": 4,
+            "precision": 0.0,
+            "recall": 0.0,
+            "AP50": 0.025093118312539714,
+            "AP50_95": 0.013662000208993932
+          }
+        ],
+        "timings_ms": {
+          "preprocess": 0.7210000001123262,
+          "inference": 1.8060025000522728,
+          "loss": 0.00083187505879323,
+          "postprocess": 1.0229581248950126
+        }
+      },
+      "training_seconds": 359.902,
+      "parameters": 3138975,
+      "weights": {
+        "filename": "continue16-s2026-20261205-yolov8n.pt",
+        "sha256": "c2a95f9ce3fdc89fd20c51c4b47565d7d72a1a2c9a3cf68946a03f5b00b1a1c7",
+        "bytes": 6492906
+      }
+    },
+    {
+      "created_utc": "2026-12-05T12:46:09.606060+00:00",
+      "status": "passed",
+      "run_name": "continue16-s2026-20261205-repvit-amsf",
+      "architecture": "repvit-amsf",
+      "dataset_scope": "pilot",
+      "dataset_manifest_sha256": "baaf5702c63e6576c811730fc338f3d24e72675fe34f60ad3d6eadc3dd4c6b07",
+      "configuration": {
+        "parent_stage": "refinement",
+        "epochs": 16,
+        "imgsz": 640,
+        "batch": 4,
+        "workers": 2,
+        "cache": "ram",
+        "seed": 2026,
+        "optimizer": "SGD",
+        "lr0": 0.0015,
+        "lrf": 0.1,
+        "mosaic": 0.15,
+        "close_mosaic": 5,
+        "cpu_threads": 4,
+        "cudnn_enabled": true,
+        "cuda_launch_blocking": 0,
+        "variant": "repvit-amsf"
+      },
+      "code_revision": "3023b21274d4ce094e609b502d11525aeb5baff7",
+      "refinement_source_sha256": "f9b6d31acf004135d6b21440852d2b1ecd1b59196716c9d911730eb504af4d10",
+      "parent": {
+        "filename": "refine50-s2026-20261117-repvit-amsf.pt",
+        "sha256": "cd1a5ec939ade5ddfa592414f611209637ba306be4997aeb7f6f2f97d25e72c4",
+        "completed_epochs": 50,
+        "metrics": {
+          "metrics/precision(B)": 0.20683897306471027,
+          "metrics/recall(B)": 0.1325924679185549,
+          "metrics/mAP50(B)": 0.0974967182986882,
+          "metrics/mAP50-95(B)": 0.044040892999210664,
+          "fitness": 0.044040892999210664
+        }
+      },
+      "execution": {
+        "completed_epochs": 16,
+        "batches": 3072,
+        "all_initial_tensors_verified": true
+      },
+      "continuation": "new optimizer and schedule from refinement best weights",
+      "hardware": {
+        "torch": "2.9.1+cu128",
+        "cuda": "12.8",
+        "device": "0",
+        "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+        "cudnn_enabled": true,
+        "tf32": false,
+        "amp": false,
+        "cuda_launch_blocking": "0"
+      },
+      "evaluation_scope": "fixed 160-image source validation subset; no independent test claim",
+      "initial_state_sha256": "5653fa107a2a501cb476ded08903737b684965245a8c9e76f8730320fc8bab63",
+      "elapsed_seconds": 613.89,
+      "last_training_losses": {
+        "box_loss": 2.2024338245391846,
+        "cls_loss": 2.555431365966797,
+        "dfl_loss": 2.110536813735962
+      },
+      "last_validation": {
+        "metrics/precision(B)": 0.21336973566609246,
+        "metrics/recall(B)": 0.14918235146496014,
+        "metrics/mAP50(B)": 0.09441206214083583,
+        "metrics/mAP50-95(B)": 0.042207804681275274
+      },
+      "finished_at": "2026-12-05T12:56:31.046964+00:00",
+      "metrics": {
+        "aggregate": {
+          "metrics/precision(B)": 0.21336973566609246,
+          "metrics/recall(B)": 0.14918235146496014,
+          "metrics/mAP50(B)": 0.09441206214083583,
+          "metrics/mAP50-95(B)": 0.042207804681275274,
+          "fitness": 0.042207804681275274
+        },
+        "per_class_with_ground_truth": [
+          {
+            "class_id": 0,
+            "precision": 0.09840647371294171,
+            "recall": 0.16666666666666666,
+            "AP50": 0.039163194742184215,
+            "AP50_95": 0.011596982535700746
+          },
+          {
+            "class_id": 1,
+            "precision": 0.14950609574801463,
+            "recall": 0.10144927536231885,
+            "AP50": 0.05605935452711634,
+            "AP50_95": 0.023658679424365364
+          },
+          {
+            "class_id": 2,
+            "precision": 0.3786040358161792,
+            "recall": 0.15555555555555556,
+            "AP50": 0.15441038437648943,
+            "AP50_95": 0.07114038638276071
+          },
+          {
+            "class_id": 3,
+            "precision": 0.28168645538513326,
+            "recall": 0.2597402597402597,
+            "AP50": 0.1478995473252805,
+            "AP50_95": 0.04968499429678763
+          },
+          {
+            "class_id": 4,
+            "precision": 0.15864561766819332,
+            "recall": 0.0625,
+            "AP50": 0.0745278297331087,
+            "AP50_95": 0.054957980766761935
+          }
+        ],
+        "timings_ms": {
+          "preprocess": 0.6682425000690273,
+          "inference": 7.672824999963268,
+          "loss": 0.0010256250334350625,
+          "postprocess": 1.311476875025619
+        }
+      },
+      "training_seconds": 620.364,
+      "parameters": 8938047,
+      "weights": {
+        "filename": "continue16-s2026-20261205-repvit-amsf.pt",
+        "sha256": "2630ae767ae39d0a002306a8a0ca34a1ace160900fe059fed8368e184200af1b",
+        "bytes": 18459965
+      }
+    }
+  ],
+  "independent_test_evaluated": false,
+  "active_run": null,
+  "finished_utc": "2026-12-05T12:56:31.139663+00:00",
+  "selection": {
+    "run_name": "continue16-s2026-20261205-yolov8n",
+    "architecture": "yolov8n",
+    "weights": {
+      "filename": "continue16-s2026-20261205-yolov8n.pt",
+      "sha256": "c2a95f9ce3fdc89fd20c51c4b47565d7d72a1a2c9a3cf68946a03f5b00b1a1c7",
+      "bytes": 6492906
+    },
+    "configuration": {
+      "parent_stage": "refinement",
+      "epochs": 16,
+      "imgsz": 640,
+      "batch": 4,
+      "workers": 2,
+      "cache": "ram",
+      "seed": 2026,
+      "optimizer": "SGD",
+      "lr0": 0.0015,
+      "lrf": 0.1,
+      "mosaic": 0.15,
+      "close_mosaic": 5,
+      "cpu_threads": 4,
+      "cudnn_enabled": true,
+      "cuda_launch_blocking": 0,
+      "variant": "yolov8n"
+    },
+    "dataset_manifest_sha256": "baaf5702c63e6576c811730fc338f3d24e72675fe34f60ad3d6eadc3dd4c6b07",
+    "metrics": {
+      "aggregate": {
+        "metrics/precision(B)": 0.23470760924914041,
+        "metrics/recall(B)": 0.15321934104542803,
+        "metrics/mAP50(B)": 0.13344329653128756,
+        "metrics/mAP50-95(B)": 0.06162051077517207,
+        "fitness": 0.06162051077517207
+      },
+      "per_class_with_ground_truth": [
+        {
+          "class_id": 0,
+          "precision": 0.11535342180466919,
+          "recall": 0.11538461538461539,
+          "AP50": 0.07512716804871791,
+          "AP50_95": 0.031718423454045325
+        },
+        {
+          "class_id": 1,
+          "precision": 0.21677351722691832,
+          "recall": 0.09782608695652174,
+          "AP50": 0.08679904017617768,
+          "AP50_95": 0.04302802826075558
+        },
+        {
+          "class_id": 2,
+          "precision": 0.5187148559974589,
+          "recall": 0.24444444444444444,
+          "AP50": 0.26713076863168544,
+          "AP50_95": 0.1310648478829478
+        },
+        {
+          "class_id": 3,
+          "precision": 0.3226962512166556,
+          "recall": 0.30844155844155846,
+          "AP50": 0.213066387487317,
+          "AP50_95": 0.08862925406911769
+        },
+        {
+          "class_id": 4,
+          "precision": 0.0,
+          "recall": 0.0,
+          "AP50": 0.025093118312539714,
+          "AP50_95": 0.013662000208993932
+        }
+      ],
+      "timings_ms": {
+        "preprocess": 0.7210000001123262,
+        "inference": 1.8060025000522728,
+        "loss": 0.00083187505879323,
+        "postprocess": 1.0229581248950126
+      }
+    },
+    "criterion": "fixed validation mAP50-95, then mAP50",
+    "holdout_used_for_selection": false,
+    "created_utc": "2026-12-05T12:57:14.996769+00:00"
+  },
+  "learning_curves": [
+    {
+      "run": "continue16-s2026-20261205-yolov8n",
+      "epochs": [
+        {
+          "epoch": 1,
+          "map50": 0.12682,
+          "map50_95": 0.05934
+        },
+        {
+          "epoch": 2,
+          "map50": 0.11591,
+          "map50_95": 0.05512
+        },
+        {
+          "epoch": 3,
+          "map50": 0.12632,
+          "map50_95": 0.05819
+        },
+        {
+          "epoch": 4,
+          "map50": 0.11933,
+          "map50_95": 0.05568
+        },
+        {
+          "epoch": 5,
+          "map50": 0.12477,
+          "map50_95": 0.05424
+        },
+        {
+          "epoch": 6,
+          "map50": 0.12147,
+          "map50_95": 0.05372
+        },
+        {
+          "epoch": 7,
+          "map50": 0.11905,
+          "map50_95": 0.05358
+        },
+        {
+          "epoch": 8,
+          "map50": 0.12136,
+          "map50_95": 0.05493
+        },
+        {
+          "epoch": 9,
+          "map50": 0.12772,
+          "map50_95": 0.05712
+        },
+        {
+          "epoch": 10,
+          "map50": 0.13708,
+          "map50_95": 0.05917
+        },
+        {
+          "epoch": 11,
+          "map50": 0.12953,
+          "map50_95": 0.05759
+        },
+        {
+          "epoch": 12,
+          "map50": 0.12936,
+          "map50_95": 0.05912
+        },
+        {
+          "epoch": 13,
+          "map50": 0.13327,
+          "map50_95": 0.06139
+        },
+        {
+          "epoch": 14,
+          "map50": 0.13071,
+          "map50_95": 0.0579
+        },
+        {
+          "epoch": 15,
+          "map50": 0.12816,
+          "map50_95": 0.05717
+        },
+        {
+          "epoch": 16,
+          "map50": 0.13175,
+          "map50_95": 0.05902
+        }
+      ]
+    },
+    {
+      "run": "continue16-s2026-20261205-repvit-amsf",
+      "epochs": [
+        {
+          "epoch": 1,
+          "map50": 0.09274,
+          "map50_95": 0.03805
+        },
+        {
+          "epoch": 2,
+          "map50": 0.09436,
+          "map50_95": 0.04225
+        },
+        {
+          "epoch": 3,
+          "map50": 0.0904,
+          "map50_95": 0.03659
+        },
+        {
+          "epoch": 4,
+          "map50": 0.08854,
+          "map50_95": 0.03932
+        },
+        {
+          "epoch": 5,
+          "map50": 0.07873,
+          "map50_95": 0.03245
+        },
+        {
+          "epoch": 6,
+          "map50": 0.07935,
+          "map50_95": 0.03347
+        },
+        {
+          "epoch": 7,
+          "map50": 0.08213,
+          "map50_95": 0.03264
+        },
+        {
+          "epoch": 8,
+          "map50": 0.09034,
+          "map50_95": 0.03581
+        },
+        {
+          "epoch": 9,
+          "map50": 0.08692,
+          "map50_95": 0.03375
+        },
+        {
+          "epoch": 10,
+          "map50": 0.08597,
+          "map50_95": 0.03417
+        },
+        {
+          "epoch": 11,
+          "map50": 0.08147,
+          "map50_95": 0.03223
+        },
+        {
+          "epoch": 12,
+          "map50": 0.08586,
+          "map50_95": 0.03426
+        },
+        {
+          "epoch": 13,
+          "map50": 0.08976,
+          "map50_95": 0.03531
+        },
+        {
+          "epoch": 14,
+          "map50": 0.09011,
+          "map50_95": 0.03546
+        },
+        {
+          "epoch": 15,
+          "map50": 0.08404,
+          "map50_95": 0.033
+        },
+        {
+          "epoch": 16,
+          "map50": 0.09046,
+          "map50_95": 0.03541
+        }
+      ]
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-"""Evaluate only the locked selection and original baseline on unused photos."""
+"""Evaluate a locked selection and a recorded baseline on the held-out photos."""
 import argparse
 from pathlib import Path
 import sys
@@ -16,7 +16,13 @@ def main():
     parser.add_argument("--selection", required=True)
     parser.add_argument("--profile", default="holdout-v1")
     parser.add_argument("--device", default="cpu")
+    parser.add_argument("--baseline-selection", type=Path, help="compare with an earlier recorded selection")
+    parser.add_argument("--tag", help="archive a repeated evaluation under a new report name")
     args = parser.parse_args()
+    if args.tag and not args.tag.replace("-", "").isalnum():
+        raise ValueError("Use a simple evaluation tag")
+    if args.baseline_selection and not args.tag:
+        raise ValueError("Name the repeated evaluation to preserve earlier holdout evidence")
     selection = read_json(args.selection)
     manifest_path = location("prepared") / args.profile / "manifest.json"
     manifest = read_json(manifest_path)
@@ -24,6 +30,13 @@ def main():
         raise ValueError("Holdout and predeclared model selection are inconsistent")
     if manifest["created_utc"] > selection["created_utc"]:
         raise ValueError("The holdout must be frozen before selecting the final detector")
+    pilot = location("prepared") / "pilot/manifest.json"
+    if sha256(pilot) != selection["dataset_manifest_sha256"]:
+        raise ValueError("The pilot manifest changed")
+    records = read_json(pilot)["records"]
+    for key in ("source_path", "sha256", "prepared_sha256"):
+        if {row[key] for row in records} & {row[key] for row in manifest["records"]}:
+            raise ValueError(f"Holdout overlaps the pilot data by {key}")
     data_path = manifest_path.parent / "dataset.yaml"
     data = yaml.safe_load(data_path.read_text("utf-8"))
     val = (Path(data["path"]) / data["val"]).resolve()
@@ -43,12 +56,20 @@ def main():
     torch.backends.cuda.matmul.allow_tf32 = False
     torch.backends.cudnn.allow_tf32 = False
     baseline = read_json(ROOT / "artifacts/experiments/pilot_results.json")["experiments"][0]
+    old_label, old_size = "original_yolov8n", baseline["image_size"]
+    if args.baseline_selection:
+        baseline = read_json(args.baseline_selection)
+        if baseline["dataset_manifest_sha256"] != selection["dataset_manifest_sha256"]:
+            raise ValueError("The previous and current selections must use the same data version")
+        old_label, old_size = "previous_refinement_selection", baseline["configuration"]["imgsz"]
+    filename = f"holdout-{args.tag}.json" if args.tag else "refinement_holdout.json"
+    scope = "repeated same-source holdout, kept out of training; prior evaluations exist" if args.tag else "image-level same-source holdout"
     report = {"created_utc": utc_now(), "passed": False, "holdout_manifest_sha256": sha256(manifest_path),
               "images": len(manifest["records"]), "selection_weights_sha256": selection["weights"]["sha256"],
               "selection_created_utc": selection["created_utc"], "evaluations": [],
-              "selection_changed_after_holdout": False, "scope": "unused image-level same-source holdout",
+              "selection_changed_after_holdout": False, "scope": scope,
               "evaluation_runtime": {"torch": torch.__version__, "device": args.device, "tf32": False}}
-    for label, weights, size in (("original_yolov8n", baseline["weights"], baseline["image_size"]),
+    for label, weights, size in ((old_label, baseline["weights"], old_size),
                                  ("locked_refined_selection", selection["weights"], selection["configuration"]["imgsz"])):
         path = location("models") / weights["filename"]
         if sha256(path) != weights["sha256"]:
@@ -56,13 +77,14 @@ def main():
         detector = load_detector(path)
         metrics = detector.val(data=str(data_path), imgsz=size,
                                device=args.device, workers=0, batch=4, plots=False,
-                               project=str(location("runs") / "holdout-evaluation"), name=label, exist_ok=False)
+                               project=str(location("runs") / (args.tag or "holdout-evaluation")),
+                               name=label, exist_ok=False)
         report["evaluations"].append({"label": label, "weights": weights, "image_size": size, "metrics": _metrics(metrics)})
-        write_json(location("reports") / "refinement_holdout.json", report)
+        write_json(location("reports") / filename, report)
         del detector
     report["passed"] = True
-    write_json(location("reports") / "refinement_holdout.json", report)
-    write_json(ROOT / "artifacts/experiments/refinement_holdout.json", report)
+    write_json(location("reports") / filename, report)
+    write_json(ROOT / "artifacts/experiments" / filename, report)
     print(report)
 
 

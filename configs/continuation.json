@@ -1,0 +1,17 @@
+{
+  "parent_stage": "refinement",
+  "epochs": 16,
+  "imgsz": 640,
+  "batch": 4,
+  "workers": 2,
+  "cache": "ram",
+  "seed": 2026,
+  "optimizer": "SGD",
+  "lr0": 0.0015,
+  "lrf": 0.1,
+  "mosaic": 0.15,
+  "close_mosaic": 5,
+  "cpu_threads": 4,
+  "cudnn_enabled": true,
+  "cuda_launch_blocking": 0
+}

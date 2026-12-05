@@ -1,0 +1,83 @@
+{
+  "run_name": "continue16-s2026-20261205-yolov8n",
+  "architecture": "yolov8n",
+  "weights": {
+    "filename": "continue16-s2026-20261205-yolov8n.pt",
+    "sha256": "c2a95f9ce3fdc89fd20c51c4b47565d7d72a1a2c9a3cf68946a03f5b00b1a1c7",
+    "bytes": 6492906
+  },
+  "configuration": {
+    "parent_stage": "refinement",
+    "epochs": 16,
+    "imgsz": 640,
+    "batch": 4,
+    "workers": 2,
+    "cache": "ram",
+    "seed": 2026,
+    "optimizer": "SGD",
+    "lr0": 0.0015,
+    "lrf": 0.1,
+    "mosaic": 0.15,
+    "close_mosaic": 5,
+    "cpu_threads": 4,
+    "cudnn_enabled": true,
+    "cuda_launch_blocking": 0,
+    "variant": "yolov8n"
+  },
+  "dataset_manifest_sha256": "baaf5702c63e6576c811730fc338f3d24e72675fe34f60ad3d6eadc3dd4c6b07",
+  "metrics": {
+    "aggregate": {
+      "metrics/precision(B)": 0.23470760924914041,
+      "metrics/recall(B)": 0.15321934104542803,
+      "metrics/mAP50(B)": 0.13344329653128756,
+      "metrics/mAP50-95(B)": 0.06162051077517207,
+      "fitness": 0.06162051077517207
+    },
+    "per_class_with_ground_truth": [
+      {
+        "class_id": 0,
+        "precision": 0.11535342180466919,
+        "recall": 0.11538461538461539,
+        "AP50": 0.07512716804871791,
+        "AP50_95": 0.031718423454045325
+      },
+      {
+        "class_id": 1,
+        "precision": 0.21677351722691832,
+        "recall": 0.09782608695652174,
+        "AP50": 0.08679904017617768,
+        "AP50_95": 0.04302802826075558
+      },
+      {
+        "class_id": 2,
+        "precision": 0.5187148559974589,
+        "recall": 0.24444444444444444,
+        "AP50": 0.26713076863168544,
+        "AP50_95": 0.1310648478829478
+      },
+      {
+        "class_id": 3,
+        "precision": 0.3226962512166556,
+        "recall": 0.30844155844155846,
+        "AP50": 0.213066387487317,
+        "AP50_95": 0.08862925406911769
+      },
+      {
+        "class_id": 4,
+        "precision": 0.0,
+        "recall": 0.0,
+        "AP50": 0.025093118312539714,
+        "AP50_95": 0.013662000208993932
+      }
+    ],
+    "timings_ms": {
+      "preprocess": 0.7210000001123262,
+      "inference": 1.8060025000522728,
+      "loss": 0.00083187505879323,
+      "postprocess": 1.0229581248950126
+    }
+  },
+  "criterion": "fixed validation mAP50-95, then mAP50",
+  "holdout_used_for_selection": false,
+  "created_utc": "2026-12-05T12:57:14.996769+00:00"
+}
