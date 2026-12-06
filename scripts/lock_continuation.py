@@ -7,7 +7,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from bridge_edge.paths import location
-from bridge_edge.refinement import verified_parent
+from bridge_edge.refinement import training_manifest, verified_parent
 from bridge_edge.utils import read_json, sha256, utc_now, write_json
 
 
@@ -30,7 +30,8 @@ def main():
     for row in rows:
         architecture = row["architecture"]
         recipe = {**progress["recipe"], "variant": architecture}
-        parent, parent_report, manifest = verified_parent(architecture, recipe["parent_stage"])
+        parent, parent_report, pilot = verified_parent(architecture, recipe["parent_stage"])
+        manifest = training_manifest(recipe.get("dataset_profile", "pilot"), pilot)
         model = location("models") / row["weights"]["filename"]
         run = location("runs") / row["run_name"]
         if (row["status"] != "passed" or row["configuration"] != recipe or row["parent"]["filename"] != parent.name
@@ -50,6 +51,8 @@ def main():
     selected = max(rows, key=lambda row: (row["metrics"]["aggregate"][MAP], row["metrics"]["aggregate"][MAP50]))
     lock = {key: selected[key] for key in ("run_name", "architecture", "weights", "configuration",
                                           "dataset_manifest_sha256", "metrics")}
+    if "dataset_profile" in selected:
+        lock.update({key: selected[key] for key in ("dataset_profile", "pilot_manifest_sha256")})
     lock.update({"criterion": "fixed validation mAP50-95, then mAP50",
                  "holdout_used_for_selection": False})
     filename = f"{args.tag}-selection.json"

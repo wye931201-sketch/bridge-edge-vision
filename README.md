@@ -14,6 +14,8 @@
 
 YOLOv8n 和 RepViT＋多尺度模型各再训练了 16 轮。两组的验证 mAP50–95 均略降，RepViT 多尺度模型的裂缝 AP50 从 3.14% 提高到 3.92%。两份续训权重均已导出 ONNX。[续训及留出复验](docs/CONTINUATION_RESULTS.md)
 
+训练数据扩充到 1,800 张后，YOLOv8n 的固定验证 mAP50 从 13.59% 升至 17.69%，同源留出 mAP50 从 9.62% 升至 13.68%。本机默认使用这一轮的 ONNX。[漏检诊断与扩充训练结果](docs/COVERAGE_RESULTS.md)
+
 > 研究状态：v0.1 工程与预实验。完整实验数据见 `artifacts/experiments/pilot_results.json`（运行预实验后生成）。预实验不等于论文最终结果，也不构成结构安全鉴定。
 
 <!-- experiment-status:start -->

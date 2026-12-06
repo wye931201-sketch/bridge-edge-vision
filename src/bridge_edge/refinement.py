@@ -32,6 +32,9 @@ def validate_recipe(recipe):
         raise ValueError("Use zero to four workers and an explicit image cache policy")
     if recipe.get("parent_stage", "pilot") not in {"pilot", "refinement"}:
         raise ValueError("Choose a recorded pilot or refinement parent")
+    profile = recipe.get("dataset_profile", "pilot")
+    if not isinstance(profile, str) or not profile.replace("-", "").isalnum():
+        raise ValueError("Choose a named dataset profile")
     close_mosaic = recipe.get("close_mosaic", min(10, recipe["epochs"]))
     if type(close_mosaic) is not int or not 0 <= close_mosaic <= recipe["epochs"]:
         raise ValueError("close_mosaic must be a count within the training budget")
@@ -81,6 +84,26 @@ def verified_parent(variant, stage="pilot"):
     return path, parent, manifest
 
 
+def training_manifest(profile, pilot):
+    """Use an audited expansion with exactly the same evaluation split as the parent."""
+    if profile == "pilot":
+        return pilot
+    import yaml
+    from .taxonomy import NAMES
+    from .data.coverage import verify_frozen_splits
+    root = location("prepared") / profile
+    manifest = root / "manifest.json"
+    audit = read_json(root / "audit.json")
+    if audit.get("passed") is not True or audit["manifest_sha256"] != sha256(manifest):
+        raise ValueError("The expanded training profile needs a matching audit")
+    data = read_json(manifest)
+    verify_frozen_splits(read_json(pilot), data)
+    config = yaml.safe_load((root / "dataset.yaml").read_text("utf-8"))
+    if config != {"path": str(root.resolve()), "train": "images/train", "val": "images/val", "names": NAMES}:
+        raise ValueError("Expanded dataset YAML does not match its prepared split")
+    return manifest
+
+
 def _verify_resume(checkpoint, history, recipe, root):
     if not checkpoint.get("optimizer"):
         raise ValueError("The last checkpoint does not contain optimizer state")
@@ -107,10 +130,13 @@ def continue_training(recipe, run_name, device="cpu", resume=False):
     if published.exists() or (run_dir.exists() and not resume):
         raise FileExistsError("Preserve existing experiments by choosing a new run name")
     parent_stage = recipe.get("parent_stage", "pilot")
-    parent_path, parent_record, manifest = verified_parent(recipe["variant"], parent_stage)
+    parent_path, parent_record, pilot = verified_parent(recipe["variant"], parent_stage)
+    profile = recipe.get("dataset_profile", "pilot")
+    manifest = training_manifest(profile, pilot)
     # Validate the actual prepared bytes, not just the path of a previous audit.
     root = manifest.parent
-    for item in read_json(manifest)["records"]:
+    dataset = read_json(manifest)
+    for item in dataset["records"]:
         if sha256(root / item["image"]) != item.get("prepared_sha256", item["sha256"]):
             raise ValueError("Prepared image bytes changed")
         if sha256(root / item["label"]) != item["label_sha256"]:
@@ -141,7 +167,7 @@ def continue_training(recipe, run_name, device="cpu", resume=False):
     observed = {"completed_epochs": 0, "batches": 0, "all_initial_tensors_verified": False}
     record = {
         "created_utc": utc_now(), "status": "running", "run_name": run_name,
-        "architecture": recipe["variant"], "dataset_scope": "pilot",
+        "architecture": recipe["variant"], "dataset_scope": dataset["scope"],
         "dataset_manifest_sha256": manifest_hash, "configuration": recipe,
         "code_revision": revision(ROOT), "refinement_source_sha256": sha256(Path(__file__)),
         "parent": parent, "execution": observed,
@@ -152,6 +178,8 @@ def continue_training(recipe, run_name, device="cpu", resume=False):
                      "cuda_launch_blocking": os.environ["CUDA_LAUNCH_BLOCKING"]},
         "evaluation_scope": "fixed 160-image source validation subset; no independent test claim",
     }
+    if profile != "pilot":
+        record.update({"dataset_profile": profile, "pilot_manifest_sha256": sha256(pilot)})
     if resume:
         record = read_json(path)
         if (record["status"] not in {"running", "failed", "interrupted"}

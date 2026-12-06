@@ -47,13 +47,13 @@ def _copy_image(source: Path, destination: Path):
             "image_transformation": "trim_bytes_after_jpeg_eoi" if repaired else "byte_identical_copy"}
 
 
-def prepare_dataset(profile="pilot"):
+def prepare_dataset(profile="pilot", *, download_manifest=None, destination=None):
     if not profile.replace("-", "").replace("_", "").isalnum():
         raise ValueError("Profile must contain only letters, numbers, '-' and '_'")
-    download_path = location("raw") / "download_manifest.json"
+    download_path = Path(download_manifest) if download_manifest is not None else location("raw") / "download_manifest.json"
     downloaded = read_json(download_path)
     samples = {sample["filepath"]: sample for sample in metadata()}
-    destination = location("prepared") / profile
+    destination = Path(destination) if destination is not None else location("prepared") / profile
     destination.mkdir(parents=True, exist_ok=True)
     selection_path = destination / "selection.json"
     manifest_hash = sha256(download_path)

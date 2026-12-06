@@ -1,0 +1,81 @@
+{
+  "created_utc": "2026-12-06T04:54:33.419336+00:00",
+  "passed": true,
+  "weights": "coverage20-s2026-20261206-yolov8n.onnx",
+  "weights_sha256": "5de0e0e764e47eac5cda7013c514fff96a5a4370d2b39445cafcca3122be7df0",
+  "graph_bytes": 12750230,
+  "image_size": 640,
+  "dataset_manifest_sha256": "baaf5702c63e6576c811730fc338f3d24e72675fe34f60ad3d6eadc3dd4c6b07",
+  "inspection_profile": "global",
+  "confidence": 0.1,
+  "crack_auxiliary": {
+    "enabled": false,
+    "settings": {},
+    "mode": null
+  },
+  "metrics": {
+    "images": 160,
+    "images_without_candidates": 27,
+    "iou_threshold": 0.5,
+    "micro": {
+      "true_positives": 172,
+      "false_positives": 332,
+      "false_negatives": 551,
+      "precision": 0.3412698412698413,
+      "recall": 0.23789764868603042,
+      "f1": 0.280358598207009
+    },
+    "per_class": {
+      "crack": {
+        "true_positives": 10,
+        "false_positives": 49,
+        "false_negatives": 68,
+        "precision": 0.1694915254237288,
+        "recall": 0.1282051282051282,
+        "f1": 0.145985401459854
+      },
+      "spalling": {
+        "true_positives": 42,
+        "false_positives": 111,
+        "false_negatives": 234,
+        "precision": 0.27450980392156865,
+        "recall": 0.15217391304347827,
+        "f1": 0.1958041958041958
+      },
+      "exposed_rebar": {
+        "true_positives": 9,
+        "false_positives": 12,
+        "false_negatives": 36,
+        "precision": 0.42857142857142855,
+        "recall": 0.2,
+        "f1": 0.2727272727272727
+      },
+      "rust": {
+        "true_positives": 111,
+        "false_positives": 148,
+        "false_negatives": 197,
+        "precision": 0.42857142857142855,
+        "recall": 0.36038961038961037,
+        "f1": 0.3915343915343915
+      },
+      "rockpocket": {
+        "true_positives": 0,
+        "false_positives": 12,
+        "false_negatives": 16,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      }
+    },
+    "scope": "fixed-threshold validation precision/recall/F1, not mAP or an independent test score"
+  },
+  "runtime": "ONNX Runtime CPUExecutionProvider, 8 inference threads",
+  "latency_ms": {
+    "mean": 32.3953375,
+    "p50": 30.336,
+    "p95": 42.4747
+  },
+  "mean_views": 1.0,
+  "latency_scope": "pipeline on 160 validation images after one warm-up; excludes decode, file IO, model load and result-card saving",
+  "independent_test_evaluated": false
+}

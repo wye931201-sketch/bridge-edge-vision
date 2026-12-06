@@ -1,0 +1,146 @@
+{
+  "created_utc": "2026-12-06T04:37:19.586466+00:00",
+  "passed": true,
+  "weights": "refine50-s2026-20261117-yolov8n.onnx",
+  "weights_sha256": "11c8db761f0a8efc8d09bbbe9df8cfd6ef04582093c1bf951984c5328ad36a29",
+  "validation_manifest_sha256": "baaf5702c63e6576c811730fc338f3d24e72675fe34f60ad3d6eadc3dd4c6b07",
+  "training_images": 766,
+  "training_boxes_by_class": {
+    "spalling": 963,
+    "rust": 1219,
+    "crack": 357,
+    "exposed_rebar": 208,
+    "rockpocket": 76
+  },
+  "validation_images": 160,
+  "confidence": 0.1,
+  "baseline_iou50": {
+    "images": 160,
+    "images_without_candidates": 34,
+    "iou_threshold": 0.5,
+    "micro": {
+      "true_positives": 157,
+      "false_positives": 346,
+      "false_negatives": 566,
+      "precision": 0.3121272365805169,
+      "recall": 0.21715076071922546,
+      "f1": 0.2561174551386623
+    },
+    "per_class": {
+      "crack": {
+        "true_positives": 11,
+        "false_positives": 58,
+        "false_negatives": 67,
+        "precision": 0.15942028985507245,
+        "recall": 0.14102564102564102,
+        "f1": 0.14965986394557823
+      },
+      "spalling": {
+        "true_positives": 34,
+        "false_positives": 106,
+        "false_negatives": 242,
+        "precision": 0.24285714285714285,
+        "recall": 0.12318840579710146,
+        "f1": 0.16346153846153846
+      },
+      "exposed_rebar": {
+        "true_positives": 10,
+        "false_positives": 13,
+        "false_negatives": 35,
+        "precision": 0.43478260869565216,
+        "recall": 0.2222222222222222,
+        "f1": 0.29411764705882354
+      },
+      "rust": {
+        "true_positives": 102,
+        "false_positives": 167,
+        "false_negatives": 206,
+        "precision": 0.379182156133829,
+        "recall": 0.33116883116883117,
+        "f1": 0.3535528596187175
+      },
+      "rockpocket": {
+        "true_positives": 0,
+        "false_positives": 2,
+        "false_negatives": 16,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      }
+    },
+    "scope": "fixed-threshold validation precision/recall/F1, not mAP or an independent test score"
+  },
+  "miss_breakdown": {
+    "no_same_class_box_at_iou30_or_wrong_class_box_at_iou50": 509,
+    "wrong_class_at_or_above_iou50": 29,
+    "same_class_box_between_iou30_and_iou50": 27,
+    "same_class_competing_match": 1
+  },
+  "iou_diagnostic": [
+    {
+      "iou": 0.3,
+      "true_positives": 185,
+      "false_positives": 318,
+      "false_negatives": 538,
+      "precision": 0.36779324055666,
+      "recall": 0.25587828492392806,
+      "f1": 0.30179445350734097
+    },
+    {
+      "iou": 0.5,
+      "true_positives": 157,
+      "false_positives": 346,
+      "false_negatives": 566,
+      "precision": 0.3121272365805169,
+      "recall": 0.21715076071922546,
+      "f1": 0.2561174551386623
+    },
+    {
+      "iou": 0.75,
+      "true_positives": 69,
+      "false_positives": 434,
+      "false_negatives": 654,
+      "precision": 0.13717693836978131,
+      "recall": 0.0954356846473029,
+      "f1": 0.11256117455138662
+    }
+  ],
+  "score_diagnostic": [
+    {
+      "confidence": 0.05,
+      "true_positives": 189,
+      "false_positives": 680,
+      "false_negatives": 534,
+      "precision": 0.21749136939010358,
+      "recall": 0.26141078838174275,
+      "f1": 0.23743718592964824
+    },
+    {
+      "confidence": 0.08,
+      "true_positives": 172,
+      "false_positives": 434,
+      "false_negatives": 551,
+      "precision": 0.2838283828382838,
+      "recall": 0.23789764868603042,
+      "f1": 0.2588412340105342
+    },
+    {
+      "confidence": 0.1,
+      "true_positives": 157,
+      "false_positives": 346,
+      "false_negatives": 566,
+      "precision": 0.3121272365805169,
+      "recall": 0.21715076071922546,
+      "f1": 0.2561174551386623
+    },
+    {
+      "confidence": 0.15,
+      "true_positives": 132,
+      "false_positives": 203,
+      "false_negatives": 591,
+      "precision": 0.3940298507462687,
+      "recall": 0.1825726141078838,
+      "f1": 0.2495274102079395
+    }
+  ]
+}

@@ -1,0 +1,140 @@
+{
+  "created_utc": "2026-12-06T04:55:03.752098+00:00",
+  "passed": true,
+  "holdout_manifest_sha256": "f6bcc0ccdcfce2f843e39778cefc97fec39efb6f93ec5824fa773be3a79052db",
+  "scope": "fixed deployment thresholds chosen on validation; repeated same-source holdout",
+  "evaluations": {
+    "baseline": {
+      "weights_sha256": "11c8db761f0a8efc8d09bbbe9df8cfd6ef04582093c1bf951984c5328ad36a29",
+      "confidence": 0.1,
+      "detection": {
+        "images": 128,
+        "images_without_candidates": 28,
+        "iou_threshold": 0.5,
+        "micro": {
+          "true_positives": 99,
+          "false_positives": 289,
+          "false_negatives": 451,
+          "precision": 0.2551546391752577,
+          "recall": 0.18,
+          "f1": 0.21108742004264391
+        },
+        "per_class": {
+          "crack": {
+            "true_positives": 4,
+            "false_positives": 42,
+            "false_negatives": 40,
+            "precision": 0.08695652173913043,
+            "recall": 0.09090909090909091,
+            "f1": 0.08888888888888889
+          },
+          "spalling": {
+            "true_positives": 23,
+            "false_positives": 99,
+            "false_negatives": 166,
+            "precision": 0.1885245901639344,
+            "recall": 0.12169312169312169,
+            "f1": 0.14790996784565916
+          },
+          "exposed_rebar": {
+            "true_positives": 8,
+            "false_positives": 13,
+            "false_negatives": 38,
+            "precision": 0.38095238095238093,
+            "recall": 0.17391304347826086,
+            "f1": 0.23880597014925373
+          },
+          "rust": {
+            "true_positives": 64,
+            "false_positives": 133,
+            "false_negatives": 198,
+            "precision": 0.3248730964467005,
+            "recall": 0.24427480916030533,
+            "f1": 0.2788671023965142
+          },
+          "rockpocket": {
+            "true_positives": 0,
+            "false_positives": 2,
+            "false_negatives": 9,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "scope": "fixed-threshold validation precision/recall/F1, not mAP or an independent test score"
+      },
+      "latency_ms": {
+        "mean": 31.225906249999998,
+        "p50": 29.072499999999998,
+        "p95": 40.113099999999996
+      },
+      "mean_views": 1.0
+    },
+    "candidate": {
+      "weights_sha256": "5de0e0e764e47eac5cda7013c514fff96a5a4370d2b39445cafcca3122be7df0",
+      "confidence": 0.1,
+      "detection": {
+        "images": 128,
+        "images_without_candidates": 36,
+        "iou_threshold": 0.5,
+        "micro": {
+          "true_positives": 132,
+          "false_positives": 256,
+          "false_negatives": 418,
+          "precision": 0.3402061855670103,
+          "recall": 0.24,
+          "f1": 0.2814498933901919
+        },
+        "per_class": {
+          "crack": {
+            "true_positives": 7,
+            "false_positives": 36,
+            "false_negatives": 37,
+            "precision": 0.16279069767441862,
+            "recall": 0.1590909090909091,
+            "f1": 0.16091954022988506
+          },
+          "spalling": {
+            "true_positives": 33,
+            "false_positives": 80,
+            "false_negatives": 156,
+            "precision": 0.2920353982300885,
+            "recall": 0.1746031746031746,
+            "f1": 0.2185430463576159
+          },
+          "exposed_rebar": {
+            "true_positives": 17,
+            "false_positives": 14,
+            "false_negatives": 29,
+            "precision": 0.5483870967741935,
+            "recall": 0.3695652173913043,
+            "f1": 0.44155844155844154
+          },
+          "rust": {
+            "true_positives": 75,
+            "false_positives": 117,
+            "false_negatives": 187,
+            "precision": 0.390625,
+            "recall": 0.2862595419847328,
+            "f1": 0.3303964757709251
+          },
+          "rockpocket": {
+            "true_positives": 0,
+            "false_positives": 9,
+            "false_negatives": 9,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "scope": "fixed-threshold validation precision/recall/F1, not mAP or an independent test score"
+      },
+      "latency_ms": {
+        "mean": 29.01559375,
+        "p50": 28.234,
+        "p95": 33.7531
+      },
+      "mean_views": 1.0
+    }
+  }
+}

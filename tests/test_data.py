@@ -7,11 +7,36 @@ from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from bridge_edge.data.download import _safe_relative, select_samples
+from bridge_edge.data.coverage import ranked_candidates, verify_frozen_splits
 from bridge_edge.data.prepare import convert_box, _copy_image, prepare_dataset
 from bridge_edge.utils import sha256, write_json
 
 
 class DatasetTests(unittest.TestCase):
+    def test_coverage_prioritizes_rare_training_images_and_excludes_evaluation(self):
+        def photo(name, tags, label):
+            return {"filepath": f"data/x/{name}.jpg", "tags": tags, "metadata": {"width": 100, "height": 100},
+                    "od_ground_truth": {"detections": [{"label": label, "bounding_box": [.2, .2, .5, .5]}]}}
+
+        samples = [photo("crack", ["train"], "Crack"), photo("rock", ["train"], "Rockpocket"),
+                   photo("eval", ["validation"], "Rockpocket"), photo("mixed", ["train", "validation"], "Rockpocket"),
+                   photo("seen", ["train"], "Rockpocket")]
+        excluded = {"data/x/seen.jpg"}
+        planned = ranked_candidates(samples, excluded, 20, 2026)
+        self.assertEqual([row["filepath"] for row in planned], ["data/x/rock.jpg", "data/x/crack.jpg"])
+        self.assertEqual(planned, ranked_candidates(list(reversed(samples)), excluded, 20, 2026))
+
+    def test_coverage_copies_validation_bytes_and_checks_addition_sources(self):
+        row = {"split": "val", "source_split": "validation", "source_path": "data/val.jpg",
+               "sha256": "raw", "prepared_sha256": "prepared", "label_sha256": "label"}
+        original = {"records": [row]}
+        extra = {**row, "split": "train", "source_split": "train", "source_path": "data/new.jpg"}
+        verify_frozen_splits(original, {"records": [row, extra]})
+        with self.assertRaisesRegex(ValueError, "frozen"):
+            verify_frozen_splits(original, {"records": [{**row, "label_sha256": "changed"}, extra]})
+        with self.assertRaisesRegex(ValueError, "original training"):
+            verify_frozen_splits(original, {"records": [row, {**extra, "source_split": "validation"}]})
+
     def test_box_conversion_reference(self):
         box, state = convert_box([0.1, 0.2, 0.4, 0.6], 1000, 500)
         self.assertEqual(state, "valid")

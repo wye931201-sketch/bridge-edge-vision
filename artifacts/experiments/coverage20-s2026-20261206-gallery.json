@@ -1,0 +1,41 @@
+{
+  "created_utc": "2026-12-06T04:55:56.533554+00:00",
+  "passed": true,
+  "pairs": 96,
+  "default_weights_sha256": "228e7000ff7792ccbc8f3198065ec668188490b5b4b0415139a5cc75e9ed399d",
+  "default_graph_sha256": "5de0e0e764e47eac5cda7013c514fff96a5a4370d2b39445cafcca3122be7df0",
+  "original_checksums_unchanged": true,
+  "industrial_results_unchanged": true,
+  "previous_status": {
+    "detected": 84,
+    "target_missed": 11,
+    "empty": 1
+  },
+  "new_status": {
+    "detected": 71,
+    "empty": 9,
+    "target_missed": 16
+  },
+  "previous_target_matches": 34,
+  "new_target_matches": 29,
+  "newly_matched_groups": [
+    19,
+    36,
+    37,
+    53
+  ],
+  "groups_needing_previous_review": [
+    11,
+    13,
+    21,
+    22,
+    23,
+    24,
+    31,
+    44,
+    61
+  ],
+  "scope": "matched gallery target classes at IoU>=0.5; previous gallery includes targeted review",
+  "previous_single_pass_target_matches": 28,
+  "archived_previous_gallery_verified": true
+}

@@ -1,0 +1,60 @@
+{
+  "created_utc": "2026-12-06T04:41:52.667330+00:00",
+  "passed": true,
+  "profile": "coverage-v1",
+  "data_source_revision": "7aa4a3e6fd8818d94bdf51b9d02ea0443808f68b",
+  "data_manifest_sha256": "836f3ec5e81c88eaa00ea75ba75b3bdd209d6cb83bd76e0361333ace8e3bb946",
+  "pilot_manifest_sha256": "baaf5702c63e6576c811730fc338f3d24e72675fe34f60ad3d6eadc3dd4c6b07",
+  "holdout_manifest_sha256": "f6bcc0ccdcfce2f843e39778cefc97fec39efb6f93ec5824fa773be3a79052db",
+  "training": {
+    "pilot": {
+      "images": 766,
+      "negative_images": 157,
+      "boxes": 2823,
+      "per_class": {
+        "spalling": 963,
+        "exposed_rebar": 208,
+        "rust": 1219,
+        "rockpocket": 76,
+        "crack": 357
+      }
+    },
+    "coverage-v1": {
+      "images": 1800,
+      "negative_images": 346,
+      "boxes": 7569,
+      "per_class": {
+        "spalling": 2334,
+        "exposed_rebar": 668,
+        "rust": 3329,
+        "rockpocket": 308,
+        "crack": 930
+      }
+    }
+  },
+  "new_source_train_images": 1034,
+  "source_split_policy": "added only original train images, filtered duplicate hashes, ambiguous orientation and near matches to either evaluation split",
+  "validation_exact_image_and_label_hashes_match": true,
+  "validation_images": 160,
+  "holdout_images": 128,
+  "added_rows_exact_holdout_overlap": 0,
+  "pilot_perceptual_review_candidates_retained": 3,
+  "added_perceptual_validation_candidates": 0,
+  "download_exclusions": {
+    "similar_to_evaluation": 1
+  },
+  "selection": {
+    "pilot_manifest_sha256": "baaf5702c63e6576c811730fc338f3d24e72675fe34f60ad3d6eadc3dd4c6b07",
+    "holdout_manifest_sha256": "f6bcc0ccdcfce2f843e39778cefc97fec39efb6f93ec5824fa773be3a79052db",
+    "requested_train": 1800,
+    "seed": 2026,
+    "quotas": {
+      "Rockpocket": 140,
+      "ExposedRebars": 190,
+      "Crack": 310,
+      "Spalling": 275,
+      "Rust": 275,
+      "background": 75
+    }
+  }
+}

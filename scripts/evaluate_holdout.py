@@ -24,16 +24,21 @@ def main():
     if args.baseline_selection and not args.tag:
         raise ValueError("Name the repeated evaluation to preserve earlier holdout evidence")
     selection = read_json(args.selection)
+    pilot_hash = selection.get("pilot_manifest_sha256", selection["dataset_manifest_sha256"])
     manifest_path = location("prepared") / args.profile / "manifest.json"
     manifest = read_json(manifest_path)
-    if manifest["pilot_manifest_sha256"] != selection["dataset_manifest_sha256"] or selection["holdout_used_for_selection"]:
+    if manifest["pilot_manifest_sha256"] != pilot_hash or selection["holdout_used_for_selection"]:
         raise ValueError("Holdout and predeclared model selection are inconsistent")
     if manifest["created_utc"] > selection["created_utc"]:
         raise ValueError("The holdout must be frozen before selecting the final detector")
     pilot = location("prepared") / "pilot/manifest.json"
-    if sha256(pilot) != selection["dataset_manifest_sha256"]:
+    if sha256(pilot) != pilot_hash:
         raise ValueError("The pilot manifest changed")
-    records = read_json(pilot)["records"]
+    from bridge_edge.refinement import training_manifest
+    fit_manifest = training_manifest(selection.get("dataset_profile", "pilot"), pilot)
+    if sha256(fit_manifest) != selection["dataset_manifest_sha256"]:
+        raise ValueError("The selected model's training manifest changed")
+    records = read_json(fit_manifest)["records"]
     for key in ("source_path", "sha256", "prepared_sha256"):
         if {row[key] for row in records} & {row[key] for row in manifest["records"]}:
             raise ValueError(f"Holdout overlaps the pilot data by {key}")
@@ -59,7 +64,7 @@ def main():
     old_label, old_size = "original_yolov8n", baseline["image_size"]
     if args.baseline_selection:
         baseline = read_json(args.baseline_selection)
-        if baseline["dataset_manifest_sha256"] != selection["dataset_manifest_sha256"]:
+        if baseline.get("pilot_manifest_sha256", baseline["dataset_manifest_sha256"]) != pilot_hash:
             raise ValueError("The previous and current selections must use the same data version")
         old_label, old_size = "previous_refinement_selection", baseline["configuration"]["imgsz"]
     filename = f"holdout-{args.tag}.json" if args.tag else "refinement_holdout.json"
